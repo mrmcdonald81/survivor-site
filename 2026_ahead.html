@@ -1,0 +1,634 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Look Ahead</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"><style>
+:root{--font-display:"Space Grotesk","Inter",system-ui,sans-serif;--font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--bg:#F3F7FB;--surface:#FFFFFF;--surface-2:#EEF4FA;--ink:#0B1F36;--muted:#56708A;--line:#D6E2EE;
+--accent:#C7871F;--accent-ink:#8A5A0E;--accent-soft:#FDF0DA;--pick:#2A73A8;--pick-soft:#E1EEF8;
+--good:#178A5C;--warn:#B8740C;--crit:#D3455B;--bar:#9DB4CC;
+--q1:#EAF3FA;--q2:#CFE4F4;--q3:#9EC8E8;--q4:#5A9FD0;--q5:#2A73A8;--q5-ink:#FFFFFF;--dead:#E1E8F0;
+--e1:#2A73A8;--e2:#C7871F;--e3:#7B5CD6;--e4:#D3455B;--e5:#178A5C;--e6:#C2417F;
+--brand-grad:linear-gradient(120deg,#4B9CD3 0%,#7BAFD4 45%,#8E9BF0 100%);
+--glow:0 10px 30px rgba(42,115,168,.10);
+--aurora:radial-gradient(1100px 520px at 8% -12%,rgba(123,175,212,.28),transparent 60%),radial-gradient(800px 420px at 100% -8%,rgba(142,155,240,.16),transparent 60%);}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#07111F;--surface:#0D1A2C;--surface-2:#122339;--ink:#E9F2FB;--muted:#8EA6BF;
+--line:#1D3150;--accent:#F6C35B;--accent-ink:#FFD98A;--accent-soft:#3A2C0C;--pick:#7BAFD4;--pick-soft:#13304B;
+--good:#4ADE9C;--warn:#F5B94A;--crit:#FF6B7A;--bar:#33506F;
+--q1:#0F2136;--q2:#153553;--q3:#1E5683;--q4:#3D85BC;--q5:#7BAFD4;--q5-ink:#07111F;--dead:#16233A;
+--e1:#7BAFD4;--e2:#F6C35B;--e3:#B7A4FF;--e4:#FF6B7A;--e5:#4ADE9C;--e6:#F48FC7;
+--brand-grad:linear-gradient(120deg,#4B9CD3 0%,#7BAFD4 45%,#A3AFFF 100%);
+--glow:0 12px 40px rgba(75,156,211,.16);
+--aurora:radial-gradient(1100px 520px at 8% -12%,rgba(75,156,211,.22),transparent 60%),radial-gradient(800px 420px at 100% -8%,rgba(163,175,255,.12),transparent 60%);}}
+:root[data-theme="dark"]{--bg:#07111F;--surface:#0D1A2C;--surface-2:#122339;--ink:#E9F2FB;--muted:#8EA6BF;
+--line:#1D3150;--accent:#F6C35B;--accent-ink:#FFD98A;--accent-soft:#3A2C0C;--pick:#7BAFD4;--pick-soft:#13304B;
+--good:#4ADE9C;--warn:#F5B94A;--crit:#FF6B7A;--bar:#33506F;
+--q1:#0F2136;--q2:#153553;--q3:#1E5683;--q4:#3D85BC;--q5:#7BAFD4;--q5-ink:#07111F;--dead:#16233A;
+--e1:#7BAFD4;--e2:#F6C35B;--e3:#B7A4FF;--e4:#FF6B7A;--e5:#4ADE9C;--e6:#F48FC7;
+--brand-grad:linear-gradient(120deg,#4B9CD3 0%,#7BAFD4 45%,#A3AFFF 100%);
+--glow:0 12px 40px rgba(75,156,211,.16);
+--aurora:radial-gradient(1100px 520px at 8% -12%,rgba(75,156,211,.22),transparent 60%),radial-gradient(800px 420px at 100% -8%,rgba(163,175,255,.12),transparent 60%);}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--aurora),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-.025em}
+h2{font-size:22px;font-weight:600;margin:38px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:600}
+.eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;background:var(--brand-grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.num{font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:13.5px;max-width:72ch}
+a{color:var(--pick)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--pick)}
+button:focus-visible,.cell:focus-visible{outline:2px solid var(--pick);outline-offset:1px}
+button.primary{background:var(--brand-grad);border-color:transparent;color:#fff;font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pill.crit{background:color-mix(in srgb,var(--crit) 18%,transparent);color:var(--crit)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+html{-webkit-text-size-adjust:100%}
+img,svg{max-width:100%}
+/* sticky first column inside any horizontally scrolling table, so the team stays visible on a phone */
+.scroll table th:first-child,.scroll table td:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+.scroll tbody tr:nth-child(even) td:first-child{background:var(--surface-2)}
+.scroll tr.ours td:first-child{background:var(--accent-soft)}
+@media (max-width:640px){
+  body{font-size:14.5px}
+  h1{font-size:29px}h2{font-size:19px;margin-top:28px}h3{font-size:16px}
+  table{font-size:13px}th,td{padding:6px 7px}
+  .note{max-width:none}
+}
+
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 64px}
+.disclaim{margin:10px 0 16px;padding:11px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--muted);font-size:13.5px;line-height:1.5}
+.disclaim b{color:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px;margin-top:14px}
+.strip .cell{border-top:2px solid var(--line);padding-top:8px}
+.strip .cell b{display:block;font-family:var(--font-display);font-size:28px;font-weight:600;line-height:1.05;overflow-wrap:anywhere}
+.strip .cell span{color:var(--muted);font-size:13px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:nth-child(even){background:var(--surface-2)}
+tr.ours td{background:var(--accent-soft)}
+tr.gone td{opacity:.5}
+tr.on td{box-shadow:inset 3px 0 0 var(--pick)}
+tr.hol td:first-child{color:var(--accent-ink);font-weight:600}
+td.none{color:var(--crit);font-weight:600}
+td.thin2,.thin2.pad{background:color-mix(in srgb,var(--warn) 20%,transparent)}
+td.thin1,.thin1.pad{background:color-mix(in srgb,var(--crit) 22%,transparent)}
+.pad{padding:1px 5px;border-radius:3px}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.la-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.la-chip{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:70px;padding:6px 10px;line-height:1.1}
+.la-chip b{font-family:var(--font-display);font-size:18px;font-weight:700}
+.la-chip small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.la-chip.on{background:var(--pick);border-color:var(--pick);color:var(--q5-ink)}
+.la-chip.on small{color:var(--q5-ink);opacity:.85}
+.la-chip.hol{box-shadow:inset 0 3px 0 var(--accent)}
+.la-chip.more{color:var(--muted);border-style:dashed}
+.la-sub{margin:10px 0 0}
+.la-warn{margin-top:12px;padding:9px 13px;border-radius:0 6px 6px 0;border-left:4px solid var(--crit);background:var(--surface);font-size:14px}
+.la-srcbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.la-srcbar .eyebrow{margin-right:4px}
+.la-src.on{background:var(--pick);border-color:var(--pick);color:var(--q5-ink);font-weight:600}
+.la-ghost{margin-left:auto;color:var(--muted)}
+table.la-bridge td{vertical-align:middle}
+table.la-bridge td.lg b{font-family:var(--font-display);font-size:17px}
+table.la-bridge td.lg small{display:block;font-size:11.5px;color:var(--muted)}
+table.la-bridge td small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+table.la-bridge td.sub b{font-family:var(--font-display);font-size:18px}
+table.la-bridge td.sub{background:var(--accent-soft)}
+table.la-bridge td.mine select{border-color:var(--pick)}
+table.la-bridge tr.hol td:first-child{color:var(--accent-ink)}
+select{font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);max-width:100%}
+.la-lenses{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.la-lens{font-size:13px;padding:5px 10px}
+.la-lens.on{background:var(--pick);border-color:var(--pick);color:var(--q5-ink);font-weight:600}
+.la-try{font-size:12px;padding:3px 8px}
+.la-sels{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.la-sel{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.la-sel select{min-width:190px}
+.la-verdict{font-size:16px;font-weight:600;padding:10px 14px;border-radius:6px;border-left:4px solid var(--line);background:var(--surface-2);margin:4px 0 12px}
+.la-verdict.good{border-color:var(--good)}.la-verdict.warn{border-color:var(--warn)}.la-verdict.crit{border-color:var(--crit)}
+table.la-cmp td,table.la-cmp th{white-space:nowrap}
+table.la-cmp .tp{color:var(--muted);font-size:13px;font-weight:400}
+table.la-cmp tr.mine td{background:var(--accent-soft);font-weight:600}
+table.la-cmp thead tr:first-child th{border-bottom:0;color:var(--ink);font-size:11px}
+.la-more{margin-top:12px}.la-more summary{cursor:pointer;font-weight:600;color:var(--pick);padding:6px 0}
+.la-more ul{margin:6px 0 0;padding-left:18px;font-size:14px}.la-more li{margin:4px 0}
+.la-dot{display:inline-block;width:15px;height:15px;border-radius:50%;font-size:10px;line-height:15px;text-align:center;color:#fff;font-style:normal;font-weight:700;margin-right:3px}
+.la-dot.e1{background:var(--e1)}.la-dot.e2{background:var(--e2)}.la-dot.e3{background:var(--e3)}.la-dot.e4{background:var(--e4)}.la-dot.e5{background:var(--e5)}.la-dot.e6{background:var(--e6)}
+.la-jump{font-family:var(--font-display);font-size:16px;font-weight:700;padding:2px 9px}
+.foot{margin-top:40px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:640px){.wrap{padding:18px 14px 48px}.strip .cell b{font-size:22px}.la-sel select{min-width:150px}.la-chip{min-width:58px;padding:5px 7px}.la-chip small{display:none}}
+</style></head><body><div class="wrap"><div class="eyebrow">Bear&#x27;s $50K Survivor 2026 · looking past W15 (Week 15)</div><h1>Look Ahead</h1><div class="disclaim"><b>A look ahead is a forecast of a forecast.</b> Nothing on this tab is a pick, and the lines it prices do not exist yet — a future leg's number is this week's market rating widened for everything that can still happen between now and then (injuries, form, the line itself moving). Use it to see which weeks are thin, what a pick this week costs you later, and which teams to keep — not to commit. The week you are actually submitting is on <b>This week's suggestions</b>.</div><div id="ahead"></div><div class="foot">Every future leg is priced from the same market-implied ratings and Elo the rest of the site uses, widened by 0.32 points of spread per week of lookahead and tilted by each team's expected trajectory. The pool's field is rolled forward through the choice model (fitted on Circa's selections) from 302 alive after W14 (the pool&#x27;s count); what they used in W14 is the pool&#x27;s own pick %: 302 entries alive now, spending teams every week — 120 simulated seasons of 6,000 entries, each season sharing one outcome per game so entries on the same team live and die together. Survivor counts are projections with a few percent of simulation error around them and are shown to two figures for that reason. Your assumptions live in this browser only. Generated 2026-12-17T15:59:07+00:00.</div></div><script>window.__AHEAD__ = {"season":2026,"generated_at":"2026-12-17T15:59:07+00:00","current_leg":"W15","current_label":"Week 15","current_deadline":"2026-12-20T10:00:00-08:00","stance":"balanced","gamma":0.5,"lw":0.35,"pot":50000.0,"n_start":10613,"n_alive":302,"finalist_rate":0.0005,"base_survive":0.8130626115008717,"locked":[],"legs":[{"id":"W16","label":"Week 16","week":16,"kind":"regular","is_holiday":false,"when":"Dec 24\u201328","deadline":"2026-12-27T10:00:00-08:00","deadline_txt":"Sun Dec 27, 10:00 AM PT","days_away":10.1,"field_alive":250,"field_survive":0.6488947864797815,"field_stranded":0,"teams":{"CIN":{"opp":"IND","home":false,"game":"2026_16_CIN_IND","kick":"16:30","weekday":"Saturday","spread":-7.5,"p":0.7445,"share":0.1122,"lev":0.958},"MIN":{"opp":"WAS","home":true,"game":"2026_16_WAS_MIN","kick":"20:00","weekday":"Saturday","spread":-6.5,"p":0.7159,"share":0.0943,"lev":0.961},"HOU":{"opp":"PHI","home":false,"game":"2026_16_HOU_PHI","kick":"20:15","weekday":"Thursday","spread":-6.5,"p":0.7148,"share":0.0512,"lev":0.978},"DET":{"opp":"NYG","home":true,"game":"2026_16_NYG_DET","kick":"20:15","weekday":"Monday","spread":-6.5,"p":0.7147,"share":0.0862,"lev":0.964},"TB":{"opp":"ATL","home":false,"game":"2026_16_TB_ATL","kick":"13:00","weekday":"Sunday","spread":-3.5,"p":0.6515,"share":0.1129,"lev":0.943},"SEA":{"opp":"LA","home":true,"game":"2026_16_LA_SEA","kick":"20:15","weekday":"Friday","spread":-4.5,"p":0.622,"share":0.0318,"lev":0.982},"CHI":{"opp":"GB","home":true,"game":"2026_16_GB_CHI","kick":"13:00","weekday":"Friday","spread":-4.5,"p":0.6213,"share":0.0106,"lev":0.994},"NO":{"opp":"ARI","home":true,"game":"2026_16_ARI_NO","kick":"13:00","weekday":"Sunday","spread":-3.5,"p":0.6205,"share":0.1773,"lev":0.907},"JAX":{"opp":"DAL","home":false,"game":"2026_16_JAX_DAL","kick":"20:20","weekday":"Sunday","spread":-3.5,"p":0.6201,"share":0.0012,"lev":1.0},"LAC":{"opp":"MIA","home":false,"game":"2026_16_LAC_MIA","kick":"13:00","weekday":"Sunday","spread":-3.5,"p":0.6194,"share":0.1813,"lev":0.906},"SF":{"opp":"KC","home":false,"game":"2026_16_SF_KC","kick":"16:25","weekday":"Sunday","spread":-2.5,"p":0.5874,"share":0.0022,"lev":0.999},"LV":{"opp":"TEN","home":true,"game":"2026_16_TEN_LV","kick":"16:05","weekday":"Sunday","spread":-2.5,"p":0.5873,"share":0.0588,"lev":0.967},"PIT":{"opp":"CAR","home":true,"game":"2026_16_CAR_PIT","kick":"13:00","weekday":"Sunday","spread":-2.5,"p":0.5864,"share":0.0115,"lev":0.993},"BUF":{"opp":"DEN","home":false,"game":"2026_16_BUF_DEN","kick":"16:30","weekday":"Friday","spread":-2.5,"p":0.5863,"share":0.0035,"lev":0.998},"NYJ":{"opp":"NE","home":true,"game":"2026_16_NE_NYJ","kick":"13:00","weekday":"Sunday","spread":-2.5,"p":0.5538,"share":0.0321,"lev":0.979},"BAL":{"opp":"CLE","home":true,"game":"2026_16_CLE_BAL","kick":"13:00","weekday":"Sunday","spread":-2.5,"p":0.552,"share":0.0139,"lev":0.992},"CLE":{"opp":"BAL","home":false,"game":"2026_16_CLE_BAL","kick":"13:00","weekday":"Sunday","spread":2.5,"p":0.448,"share":0.0016,"lev":1.011},"NE":{"opp":"NYJ","home":false,"game":"2026_16_NE_NYJ","kick":"13:00","weekday":"Sunday","spread":2.5,"p":0.4462,"share":0.0004,"lev":1.028},"DEN":{"opp":"BUF","home":true,"game":"2026_16_BUF_DEN","kick":"16:30","weekday":"Friday","spread":2.5,"p":0.4137,"share":0.0002,"lev":1.003},"CAR":{"opp":"PIT","home":false,"game":"2026_16_CAR_PIT","kick":"13:00","weekday":"Sunday","spread":2.5,"p":0.4136,"share":0.0007,"lev":1.01},"TEN":{"opp":"LV","home":false,"game":"2026_16_TEN_LV","kick":"16:05","weekday":"Sunday","spread":2.5,"p":0.4127,"share":0.005,"lev":1.051},"KC":{"opp":"SF","home":true,"game":"2026_16_SF_KC","kick":"16:25","weekday":"Sunday","spread":2.5,"p":0.4126,"share":0.0001,"lev":1.002},"MIA":{"opp":"LAC","home":true,"game":"2026_16_LAC_MIA","kick":"13:00","weekday":"Sunday","spread":3.5,"p":0.3806,"share":0.0047,"lev":1.203},"DAL":{"opp":"JAX","home":true,"game":"2026_16_JAX_DAL","kick":"20:20","weekday":"Sunday","spread":3.5,"p":0.3799,"share":0.0005,"lev":1.001},"ARI":{"opp":"NO","home":false,"game":"2026_16_ARI_NO","kick":"13:00","weekday":"Sunday","spread":3.5,"p":0.3795,"share":0.0011,"lev":1.203},"GB":{"opp":"CHI","home":false,"game":"2026_16_GB_CHI","kick":"13:00","weekday":"Friday","spread":4.5,"p":0.3787,"share":0.0002,"lev":1.01},"LA":{"opp":"SEA","home":false,"game":"2026_16_LA_SEA","kick":"20:15","weekday":"Friday","spread":4.5,"p":0.378,"share":0.0005,"lev":1.031},"ATL":{"opp":"TB","home":true,"game":"2026_16_TB_ATL","kick":"13:00","weekday":"Sunday","spread":3.5,"p":0.3485,"share":0.0005,"lev":1.127},"NYG":{"opp":"DET","home":false,"game":"2026_16_NYG_DET","kick":"20:15","weekday":"Monday","spread":6.5,"p":0.2853,"share":0.0001,"lev":1.105},"PHI":{"opp":"HOU","home":true,"game":"2026_16_HOU_PHI","kick":"20:15","weekday":"Thursday","spread":6.5,"p":0.2852,"share":0.0005,"lev":1.059},"WAS":{"opp":"MIN","home":false,"game":"2026_16_WAS_MIN","kick":"20:00","weekday":"Saturday","spread":6.5,"p":0.2841,"share":0.0003,"lev":1.116},"IND":{"opp":"CIN","home":true,"game":"2026_16_CIN_IND","kick":"16:30","weekday":"Saturday","spread":7.5,"p":0.2555,"share":0.0006,"lev":1.147}}},{"id":"W17","label":"Week 17","week":17,"kind":"regular","is_holiday":false,"when":"Dec 31\u2013Jan 4","deadline":"2027-01-03T10:00:00-08:00","deadline_txt":"Sun Jan 3, 10:00 AM PT","days_away":17.1,"field_alive":170,"field_survive":0.6811584954383493,"field_stranded":0,"teams":{"BUF":{"opp":"MIA","home":false,"game":"2026_17_BUF_MIA","kick":"13:00","weekday":"Sunday","spread":-11.3,"p":0.8527,"share":0.1321,"lev":0.972},"SF":{"opp":"PHI","home":true,"game":"2026_17_PHI_SF","kick":"20:20","weekday":"Sunday","spread":-11.1,"p":0.8334,"share":0.1779,"lev":0.958},"JAX":{"opp":"WAS","home":true,"game":"2026_17_WAS_JAX","kick":"13:00","weekday":"Sunday","spread":-6.6,"p":0.7182,"share":0.0129,"lev":0.995},"KC":{"opp":"LAC","home":false,"game":"2026_17_KC_LAC","kick":"13:00","weekday":"Sunday","spread":-5.2,"p":0.7027,"share":0.0234,"lev":0.99},"CIN":{"opp":"BAL","home":true,"game":"2026_17_BAL_CIN","kick":"20:15","weekday":"Thursday","spread":-6.0,"p":0.6731,"share":0.0086,"lev":0.996},"PIT":{"opp":"TEN","home":false,"game":"2026_17_PIT_TEN","kick":"13:00","weekday":"Sunday","spread":-4.5,"p":0.6517,"share":0.1637,"lev":0.924},"SEA":{"opp":"CAR","home":false,"game":"2026_17_SEA_CAR","kick":"13:00","weekday":"Sunday","spread":-4.0,"p":0.6361,"share":0.0242,"lev":0.987},"CLE":{"opp":"IND","home":true,"game":"2026_17_IND_CLE","kick":"13:00","weekday":"Sunday","spread":-3.6,"p":0.6255,"share":0.2749,"lev":0.87},"MIN":{"opp":"NYJ","home":false,"game":"2026_17_MIN_NYJ","kick":"13:00","weekday":"Sunday","spread":-3.6,"p":0.6241,"share":0.0143,"lev":0.994},"CHI":{"opp":"DET","home":true,"game":"2026_17_DET_CHI","kick":"16:25","weekday":"Sunday","spread":-3.6,"p":0.5913,"share":0.0031,"lev":0.998},"DEN":{"opp":"NE","home":false,"game":"2026_17_DEN_NE","kick":"13:00","weekday":"Sunday","spread":-2.2,"p":0.5752,"share":0.0015,"lev":0.999},"DAL":{"opp":"NYG","home":true,"game":"2026_17_NYG_DAL","kick":"13:00","weekday":"Sunday","spread":-3.0,"p":0.5681,"share":0.0251,"lev":0.985},"ATL":{"opp":"NO","home":true,"game":"2026_17_NO_ATL","kick":"13:00","weekday":"Sunday","spread":-2.4,"p":0.5475,"share":0.0431,"lev":0.975},"LA":{"opp":"TB","home":false,"game":"2026_17_LA_TB","kick":"13:00","weekday":"Sunday","spread":-1.2,"p":0.5418,"share":0.0083,"lev":0.996},"GB":{"opp":"HOU","home":true,"game":"2026_17_HOU_GB","kick":"20:15","weekday":"Monday","spread":-0.5,"p":0.5198,"share":0.0013,"lev":0.999},"ARI":{"opp":"LV","home":true,"game":"2026_17_LV_ARI","kick":"16:05","weekday":"Sunday","spread":-0.2,"p":0.5062,"share":0.042,"lev":0.987},"LV":{"opp":"ARI","home":false,"game":"2026_17_LV_ARI","kick":"16:05","weekday":"Sunday","spread":0.2,"p":0.4938,"share":0.0237,"lev":1.014},"HOU":{"opp":"GB","home":false,"game":"2026_17_HOU_GB","kick":"20:15","weekday":"Monday","spread":0.5,"p":0.4802,"share":0.0004,"lev":1.001},"TB":{"opp":"LA","home":true,"game":"2026_17_LA_TB","kick":"13:00","weekday":"Sunday","spread":1.2,"p":0.4582,"share":0.0022,"lev":1.005},"NO":{"opp":"ATL","home":false,"game":"2026_17_NO_ATL","kick":"13:00","weekday":"Sunday","spread":2.4,"p":0.4525,"share":0.0038,"lev":1.033},"NYG":{"opp":"DAL","home":false,"game":"2026_17_NYG_DAL","kick":"13:00","weekday":"Sunday","spread":3.0,"p":0.4319,"share":0.001,"lev":1.02},"NE":{"opp":"DEN","home":true,"game":"2026_17_DEN_NE","kick":"13:00","weekday":"Sunday","spread":2.2,"p":0.4248,"share":0.0004,"lev":1.001},"DET":{"opp":"CHI","home":false,"game":"2026_17_DET_CHI","kick":"16:25","weekday":"Sunday","spread":3.6,"p":0.4087,"share":0.0002,"lev":1.003},"NYJ":{"opp":"MIN","home":true,"game":"2026_17_MIN_NYJ","kick":"13:00","weekday":"Sunday","spread":3.6,"p":0.3759,"share":0.0038,"lev":1.01},"IND":{"opp":"CLE","home":false,"game":"2026_17_IND_CLE","kick":"13:00","weekday":"Sunday","spread":3.6,"p":0.3745,"share":0.002,"lev":1.334},"CAR":{"opp":"SEA","home":true,"game":"2026_17_SEA_CAR","kick":"13:00","weekday":"Sunday","spread":4.0,"p":0.3639,"share":0.0003,"lev":1.023},"TEN":{"opp":"PIT","home":true,"game":"2026_17_PIT_TEN","kick":"13:00","weekday":"Sunday","spread":4.5,"p":0.3483,"share":0.0025,"lev":1.182},"BAL":{"opp":"CIN","home":false,"game":"2026_17_BAL_CIN","kick":"20:15","weekday":"Thursday","spread":6.0,"p":0.3269,"share":0.0003,"lev":1.008},"LAC":{"opp":"KC","home":true,"game":"2026_17_KC_LAC","kick":"13:00","weekday":"Sunday","spread":5.2,"p":0.2973,"share":0.0008,"lev":1.024},"WAS":{"opp":"JAX","home":false,"game":"2026_17_WAS_JAX","kick":"13:00","weekday":"Sunday","spread":6.6,"p":0.2818,"share":0.0001,"lev":1.014},"PHI":{"opp":"SF","home":false,"game":"2026_17_PHI_SF","kick":"20:20","weekday":"Sunday","spread":11.1,"p":0.1666,"share":0.0001,"lev":1.278},"MIA":{"opp":"BUF","home":true,"game":"2026_17_BUF_MIA","kick":"13:00","weekday":"Sunday","spread":11.3,"p":0.1473,"share":0.0001,"lev":1.198}}},{"id":"W18","label":"Week 18","week":18,"kind":"regular","is_holiday":false,"when":"Jan 10","deadline":"2027-01-10T10:00:00-08:00","deadline_txt":"Sun Jan 10, 10:00 AM PT","days_away":24.1,"field_alive":105,"field_survive":0.7131606990210371,"field_stranded":0,"teams":{"SF":{"opp":"ARI","home":false,"game":"2026_18_SF_ARI","kick":"13:00","weekday":"Sunday","spread":-9.2,"p":0.8085,"share":0.1353,"lev":0.965},"HOU":{"opp":"TEN","home":true,"game":"2026_18_TEN_HOU","kick":"13:00","weekday":"Sunday","spread":-9.8,"p":0.7806,"share":0.1715,"lev":0.95},"BUF":{"opp":"NYJ","home":true,"game":"2026_18_NYJ_BUF","kick":"13:00","weekday":"Sunday","spread":-9.7,"p":0.7742,"share":0.0855,"lev":0.974},"KC":{"opp":"LV","home":true,"game":"2026_18_LV_KC","kick":"13:00","weekday":"Sunday","spread":-8.9,"p":0.7537,"share":0.0444,"lev":0.985},"DEN":{"opp":"LAC","home":true,"game":"2026_18_LAC_DEN","kick":"13:00","weekday":"Sunday","spread":-8.8,"p":0.7522,"share":0.0434,"lev":0.985},"NE":{"opp":"MIA","home":true,"game":"2026_18_MIA_NE","kick":"13:00","weekday":"Sunday","spread":-8.8,"p":0.7508,"share":0.2082,"lev":0.932},"JAX":{"opp":"IND","home":false,"game":"2026_18_JAX_IND","kick":"13:00","weekday":"Sunday","spread":-5.5,"p":0.7118,"share":0.0102,"lev":0.996},"CIN":{"opp":"CLE","home":true,"game":"2026_18_CLE_CIN","kick":"13:00","weekday":"Sunday","spread":-6.2,"p":0.6764,"share":0.0056,"lev":0.998},"CAR":{"opp":"ATL","home":true,"game":"2026_18_ATL_CAR","kick":"13:00","weekday":"Sunday","spread":-4.3,"p":0.6109,"share":0.0949,"lev":0.952},"NYG":{"opp":"PHI","home":true,"game":"2026_18_PHI_NYG","kick":"13:00","weekday":"Sunday","spread":-4.0,"p":0.6054,"share":0.0907,"lev":0.954},"TB":{"opp":"NO","home":false,"game":"2026_18_TB_NO","kick":"13:00","weekday":"Sunday","spread":-1.9,"p":0.5941,"share":0.0483,"lev":0.975},"SEA":{"opp":"LA","home":false,"game":"2026_18_SEA_LA","kick":"13:00","weekday":"Sunday","spread":-0.7,"p":0.5612,"share":0.0059,"lev":0.998},"PIT":{"opp":"BAL","home":false,"game":"2026_18_PIT_BAL","kick":"13:00","weekday":"Sunday","spread":-0.1,"p":0.5361,"share":0.0121,"lev":0.995},"CHI":{"opp":"MIN","home":false,"game":"2026_18_CHI_MIN","kick":"13:00","weekday":"Sunday","spread":0.0,"p":0.5305,"share":0.0018,"lev":0.999},"DET":{"opp":"GB","home":false,"game":"2026_18_DET_GB","kick":"13:00","weekday":"Sunday","spread":0.4,"p":0.5201,"share":0.0021,"lev":1.0},"DAL":{"opp":"WAS","home":false,"game":"2026_18_DAL_WAS","kick":"13:00","weekday":"Sunday","spread":0.9,"p":0.5012,"share":0.0062,"lev":1.002},"WAS":{"opp":"DAL","home":true,"game":"2026_18_DAL_WAS","kick":"13:00","weekday":"Sunday","spread":-0.9,"p":0.4988,"share":0.0096,"lev":0.998},"GB":{"opp":"DET","home":true,"game":"2026_18_DET_GB","kick":"13:00","weekday":"Sunday","spread":-0.4,"p":0.4799,"share":0.0017,"lev":1.0},"MIN":{"opp":"CHI","home":true,"game":"2026_18_CHI_MIN","kick":"13:00","weekday":"Sunday","spread":-0.0,"p":0.4695,"share":0.0008,"lev":1.001},"BAL":{"opp":"PIT","home":true,"game":"2026_18_PIT_BAL","kick":"13:00","weekday":"Sunday","spread":0.1,"p":0.4639,"share":0.005,"lev":1.005},"LA":{"opp":"SEA","home":true,"game":"2026_18_SEA_LA","kick":"13:00","weekday":"Sunday","spread":0.7,"p":0.4388,"share":0.002,"lev":1.003},"NO":{"opp":"TB","home":true,"game":"2026_18_TB_NO","kick":"13:00","weekday":"Sunday","spread":1.9,"p":0.4059,"share":0.0032,"lev":1.039},"PHI":{"opp":"NYG","home":false,"game":"2026_18_PHI_NYG","kick":"13:00","weekday":"Sunday","spread":4.0,"p":0.3946,"share":0.0033,"lev":1.08},"ATL":{"opp":"CAR","home":false,"game":"2026_18_ATL_CAR","kick":"13:00","weekday":"Sunday","spread":4.3,"p":0.3891,"share":0.0025,"lev":1.086},"CLE":{"opp":"CIN","home":false,"game":"2026_18_CLE_CIN","kick":"13:00","weekday":"Sunday","spread":6.2,"p":0.3236,"share":0.0008,"lev":1.005},"IND":{"opp":"JAX","home":true,"game":"2026_18_JAX_IND","kick":"13:00","weekday":"Sunday","spread":5.5,"p":0.2882,"share":0.0008,"lev":1.009},"MIA":{"opp":"NE","home":false,"game":"2026_18_MIA_NE","kick":"13:00","weekday":"Sunday","spread":8.8,"p":0.2492,"share":0.0006,"lev":1.28},"LAC":{"opp":"DEN","home":false,"game":"2026_18_LAC_DEN","kick":"13:00","weekday":"Sunday","spread":8.8,"p":0.2478,"share":0.0004,"lev":1.047},"LV":{"opp":"KC","home":false,"game":"2026_18_LV_KC","kick":"13:00","weekday":"Sunday","spread":8.9,"p":0.2463,"share":0.0004,"lev":1.049},"NYJ":{"opp":"BUF","home":false,"game":"2026_18_NYJ_BUF","kick":"13:00","weekday":"Sunday","spread":9.7,"p":0.2258,"share":0.0003,"lev":1.102},"TEN":{"opp":"HOU","home":false,"game":"2026_18_TEN_HOU","kick":"13:00","weekday":"Sunday","spread":9.8,"p":0.2194,"share":0.0003,"lev":1.231},"ARI":{"opp":"SF","home":true,"game":"2026_18_SF_ARI","kick":"13:00","weekday":"Sunday","spread":9.2,"p":0.1915,"share":0.0002,"lev":1.181}}}],"all_legs":["W15","W16","W17","W18"],"holiday":[],"labels":{"W3":"Week 3","W4":"Week 4","W5":"Week 5","W6":"Week 6","W7":"Week 7","W8":"Week 8","W9":"Week 9","W10":"Week 10","W11":"Week 11","W12":"Week 12","W13":"Week 13","W14":"Week 14","W15":"Week 15","W16":"Week 16","W17":"Week 17","W18":"Week 18"},"p":{"W15":{"LAC":0.1785,"SF":0.8215,"PHI":0.1565,"SEA":0.8435,"BUF":0.6038,"CHI":0.3962,"CAR":0.3794,"CIN":0.6206,"GB":0.8818,"MIA":0.1182,"HOU":0.5704,"JAX":0.4296,"NYG":0.6038,"CLE":0.3962,"PIT":0.553,"BAL":0.447,"TB":0.6869,"NO":0.3131,"TEN":0.4139,"IND":0.5861,"WAS":0.6853,"ATL":0.3147,"ARI":0.3147,"NYJ":0.6853,"LA":0.6206,"DAL":0.3794,"LV":0.2433,"DEN":0.7567,"MIN":0.6217,"DET":0.3783,"KC":0.8215,"NE":0.1785},"W16":{"PHI":0.2852,"HOU":0.7148,"CHI":0.6213,"GB":0.3787,"DEN":0.4137,"BUF":0.5863,"SEA":0.622,"LA":0.378,"IND":0.2555,"CIN":0.7445,"MIN":0.7159,"WAS":0.2841,"ATL":0.3485,"TB":0.6515,"BAL":0.552,"CLE":0.448,"MIA":0.3806,"LAC":0.6194,"NO":0.6205,"ARI":0.3795,"NYJ":0.5538,"NE":0.4462,"PIT":0.5864,"CAR":0.4136,"LV":0.5873,"TEN":0.4127,"KC":0.4126,"SF":0.5874,"DAL":0.3799,"JAX":0.6201,"DET":0.7147,"NYG":0.2853},"W17":{"CIN":0.6731,"BAL":0.3269,"ATL":0.5475,"NO":0.4525,"CAR":0.3639,"SEA":0.6361,"CLE":0.6255,"IND":0.3745,"DAL":0.5681,"NYG":0.4319,"JAX":0.7182,"WAS":0.2818,"LAC":0.2973,"KC":0.7027,"MIA":0.1473,"BUF":0.8527,"NE":0.4248,"DEN":0.5752,"NYJ":0.3759,"MIN":0.6241,"TB":0.4582,"LA":0.5418,"TEN":0.3483,"PIT":0.6517,"ARI":0.5062,"LV":0.4938,"CHI":0.5913,"DET":0.4087,"SF":0.8334,"PHI":0.1666,"GB":0.5198,"HOU":0.4802},"W18":{"ARI":0.1915,"SF":0.8085,"BAL":0.4639,"PIT":0.5361,"BUF":0.7742,"NYJ":0.2258,"CAR":0.6109,"ATL":0.3891,"CIN":0.6764,"CLE":0.3236,"DEN":0.7522,"LAC":0.2478,"GB":0.4799,"DET":0.5201,"HOU":0.7806,"TEN":0.2194,"IND":0.2882,"JAX":0.7118,"KC":0.7537,"LV":0.2463,"LA":0.4388,"SEA":0.5612,"MIN":0.4695,"CHI":0.5305,"NE":0.7508,"MIA":0.2492,"NO":0.4059,"TB":0.5941,"NYG":0.6054,"PHI":0.3946,"WAS":0.4988,"DAL":0.5012}},"entries":[{"name":"Entry 5","alive":true,"used":{"W3":"KC","W4":"IND","W5":"JAX","W6":"NE","W7":"DAL","W8":"GB","W9":"HOU","W10":"LA","W11":"DEN","W12":"MIN","W13":"SEA","W14":"CHI"},"model_plan":{"W15":"SF","W16":"DET","W17":"BUF","W18":"CIN"},"champion_plan":{"W15":"SF","W16":"CIN","W17":"BUF","W18":"CAR"}},{"name":"Entry 1","alive":false,"used":{"W3":"NO"},"model_plan":{},"champion_plan":{}},{"name":"Entry 2","alive":false,"used":{"W3":"NO"},"model_plan":{},"champion_plan":{}},{"name":"Entry 3","alive":false,"used":{"W3":"NO"},"model_plan":{},"champion_plan":{}},{"name":"Entry 4","alive":false,"used":{"W3":"KC","W4":"PIT"},"model_plan":{},"champion_plan":{}},{"name":"Entry 6","alive":false,"used":{"W3":"KC","W4":"IND","W5":"JAX","W6":"NE","W7":"HOU"},"model_plan":{},"champion_plan":{}},{"name":"Entry 7","alive":false,"used":{"W3":"SEA"},"model_plan":{},"champion_plan":{}},{"name":"Entry 8","alive":false,"used":{"W3":"SEA"},"model_plan":{},"champion_plan":{}},{"name":"Entry 9","alive":false,"used":{"W3":"SEA"},"model_plan":{},"champion_plan":{}},{"name":"Entry 10","alive":false,"used":{"W3":"CAR"},"model_plan":{},"champion_plan":{}},{"name":"Entry 11","alive":false,"used":{"W3":"NO"},"model_plan":{},"champion_plan":{}},{"name":"Entry 12","alive":false,"used":{"W3":"NO"},"model_plan":{},"champion_plan":{}},{"name":"Entry 13","alive":false,"used":{"W3":"SEA"},"model_plan":{},"champion_plan":{}},{"name":"Entry 14","alive":false,"used":{"W3":"KC","W4":"IND","W5":"PIT","W6":"LA"},"model_plan":{},"champion_plan":{}},{"name":"Entry 15","alive":false,"used":{"W3":"NO"},"model_plan":{},"champion_plan":{}}],"legs_shown":8,"nick":{"CIN":"Bengals","MIN":"Vikings","HOU":"Texans","DET":"Lions","TB":"Buccaneers","SEA":"Seahawks","CHI":"Bears","NO":"Saints","JAX":"Jaguars","LAC":"Chargers","SF":"49ers","LV":"Raiders","PIT":"Steelers","BUF":"Bills","NYJ":"Jets","BAL":"Ravens","CLE":"Browns","NE":"Patriots","DEN":"Broncos","CAR":"Panthers","TEN":"Titans","KC":"Chiefs","MIA":"Dolphins","DAL":"Cowboys","ARI":"Cardinals","GB":"Packers","LA":"Rams","ATL":"Falcons","NYG":"Giants","PHI":"Eagles","WAS":"Commanders","IND":"Colts"},"field_source":"302 alive after W14 (the pool's count); what they used in W14 is the pool's own pick %","drift":0.32};</script><script>
+// e-maxx Hungarian, minimising, rows <= cols
+function hungarian(cost){
+  const n=cost.length, m=cost[0].length, INF=1e18;
+  const u=new Array(n+1).fill(0), v=new Array(m+1).fill(0), p=new Array(m+1).fill(0), way=new Array(m+1).fill(0);
+  for(let i=1;i<=n;i++){ p[0]=i; let j0=0; const minv=new Array(m+1).fill(INF), used=new Array(m+1).fill(false);
+    do{ used[j0]=true; const i0=p[j0]; let delta=INF, j1=0;
+      for(let j=1;j<=m;j++) if(!used[j]){ const cur=cost[i0-1][j-1]-u[i0]-v[j]; if(cur<minv[j]){minv[j]=cur; way[j]=j0;} if(minv[j]<delta){delta=minv[j]; j1=j;} }
+      for(let j=0;j<=m;j++){ if(used[j]){u[p[j]]+=delta; v[j]-=delta;} else minv[j]-=delta; }
+      j0=j1; } while(p[j0]!==0);
+    do{ const j1=way[j0]; p[j0]=p[j1]; j0=j1; } while(j0); }
+  const ans=new Array(n).fill(-1); for(let j=1;j<=m;j++) if(p[j]) ans[p[j]-1]=j-1; return ans; }
+
+const LA_BIG = 1e6;
+
+// Best assignment of the teams an entry still has to the legs AFTER legIds[afterIdx] — the same objective as
+// the optimiser: maximising the sum of log win probabilities maximises P(surviving every remaining leg).
+// Returns value = -Infinity and the leg it dies at when the run-out cannot be completed (holiday legs).
+function bestPath(legIds, afterIdx, banned, P){
+  const open = legIds.slice(afterIdx + 1);
+  if (!open.length) return {value: 0, plan: {}, stuck: null};
+  const seen = new Set();
+  for (const l of open) for (const t in (P[l] || {})) if (!banned.has(t)) seen.add(t);
+  const teams = Array.from(seen).sort();
+  if (!teams.length) return {value: -Infinity, plan: {}, stuck: open[0]};
+  const cost = open.map(l => teams.map(t => { const p = (P[l] || {})[t]; return p === undefined ? LA_BIG : -Math.log(Math.max(p, 1e-9)); }));
+  if (teams.length < open.length) for (const row of cost) while (row.length < open.length) row.push(LA_BIG);
+  const a = hungarian(cost);
+  let value = 0, stuck = null; const plan = {};
+  for (let i = 0; i < open.length; i++){ const j = a[i];
+    if (j < 0 || j >= teams.length || cost[i][j] >= LA_BIG){ if (stuck === null) stuck = open[i]; }
+    else { plan[open[i]] = teams[j]; value += -cost[i][j]; } }
+  return stuck === null ? {value, plan, stuck} : {value: -Infinity, plan, stuck};
+}
+
+// Every team one entry could take at legIds[idx] given what it has burned: the value of the rest of the
+// season after taking it, what burning it costs (future cost), and where it would leave the entry stuck.
+function optionsAt(legIds, idx, banned, P){
+  const leg = legIds[idx], out = {};
+  const keep = bestPath(legIds, idx, banned, P);
+  const keepV = keep.value > -Infinity ? keep.value : -50;
+  for (const t in (P[leg] || {})){
+    if (banned.has(t)) continue;
+    const b2 = new Set(banned); b2.add(t);
+    const rest = bestPath(legIds, idx, b2, P);
+    const restV = rest.value > -Infinity ? rest.value : -50;
+    out[t] = {p: P[leg][t], rest: restV, fut: rest.stuck === null ? Math.exp(rest.value) : 0,
+              fv: Math.max(0, keepV - restV), stuck: rest.stuck, plan: rest.plan};
+  }
+  return {keep, options: out};
+}
+
+// One set of picks — one team per alive entry, at one leg — scored the way extras.rank_combos scores this
+// week's. Entries on the same game share a coin; entries on opposite sides of one game hedge exactly.
+//   T = {teams: {abbr: {p, share, lev, opp, game}}, gamma, lw, pot, nStart, finalistRate, nAlive, baseSurvive}
+//   opts[i] = the options map for entry i (from optionsAt), giving its rest-of-season value for each team.
+function scoreSet(picks, opts, T){
+  const teams = T.teams, games = {}, keys = [];
+  for (const t of picks){ const k = teams[t].game; if (!(k in games)){ games[k] = {a: t, p: teams[t].p}; keys.push(k); } }
+  const fut = picks.map((t, i) => { const o = (opts[i] || {})[t]; return (o && o.stuck === null) ? o.fut : 0; });
+  // exp(-fv) = the share of that entry's best remaining path that survives burning the team; a set that
+  // strands an entry keeps nothing for it
+  const kept = picks.map((t, i) => { const o = (opts[i] || {})[t]; return (o && o.stuck === null) ? Math.exp(-o.fv) : 0; });
+  const eq = picks.map((t, i) => fut[i] * Math.pow(Math.max(teams[t].lev, 1e-6), T.lw));
+  let pAny = 0, pWipe = 0, pAll = 0, util = 0;
+  for (let m = 0; m < (1 << keys.length); m++){
+    let pr = 1; const won = {};
+    for (let j = 0; j < keys.length; j++){ const w = !!(m & (1 << j)); won[keys[j]] = w; pr *= w ? games[keys[j]].p : 1 - games[keys[j]].p; }
+    if (!pr) continue;
+    const alive = picks.map(t => { const k = teams[t].game; return games[k].a === t ? won[k] : !won[k]; });
+    if (alive.every(x => x)) pAll += pr;
+    if (!alive.some(x => x)) pWipe += pr;
+    let none = 1;
+    for (let i = 0; i < alive.length; i++) if (alive[i]) none *= 1 - fut[i];
+    pAny += pr * (1 - none);
+    let v = 0;
+    for (let i = 0; i < alive.length; i++) if (alive[i]) v += eq[i];
+    util += pr * Math.pow(v, T.gamma);
+  }
+  const dollars = T.pot / (1 + T.finalistRate * T.nStart);
+  const ev = picks.reduce((s, t, i) => s + teams[t].p * fut[i] * teams[t].lev, 0) * dollars;
+  const mine = new Set(picks), opps = new Set(picks.map(t => teams[t].opp));
+  let surv = 0;
+  for (const t in teams){ const g = teams[t]; surv += mine.has(t) ? g.share : opps.has(t) ? 0 : g.share * g.p; }
+  const others = T.finalistRate * T.nStart * (surv / Math.max(T.baseSurvive, 1e-9));
+  const equityIf = fut.reduce((s, f) => s + f * T.pot / (1 + others), 0);
+  let fieldShare = 0;                            // averaged over ENTRIES: three entries on one 13% team is
+  for (const t of picks) fieldShare += teams[t].share;   // 13% of the field on your picks, not 4.3%
+  return {picks: picks.slice(), pAll, pAny, pWipe, util, ev, equityIf, fut,
+          fvKept: kept.reduce((a, b) => a + b, 0) / Math.max(kept.length, 1),
+          fieldLeft: surv * T.nAlive, fieldShare: fieldShare / picks.length,
+          distinct: mine.size, minP: Math.min.apply(null, picks.map(t => teams[t].p)),
+          stuck: picks.map((t, i) => ((opts[i] || {})[t] || {}).stuck || null)};
+}
+
+// Candidates worth enumerating for one entry: the best few by win probability, every cheap-to-burn team that
+// is still a real favourite, and whatever the champion model would take — the same net extras.rank_combos casts.
+function candidatesFor(options, extra, perEntry){
+  const order = Object.keys(options).sort((a, b) => options[b].p - options[a].p);
+  const out = order.slice(0, perEntry || 10);
+  for (const t of order) if (options[t].p >= 0.6 && options[t].fv < 0.02 && out.indexOf(t) < 0) out.push(t);
+  for (const t of (extra || [])) if (t && options[t] && out.indexOf(t) < 0) out.push(t);
+  return out;
+}
+
+// Every combination across the entries, scored once. `groups[i]` says which entries are interchangeable
+// (same teams left, so swapping their picks is the same plan): within a group the set is unordered, so
+// LAC/TB/TB is not also listed as TB/LAC/TB. Entries with different histories are NOT interchangeable —
+// giving the one that still has SF the SF pick is a genuinely different plan from giving it to another.
+function allSets(cands, opts, T, groups){
+  const g = groups || cands.map((_, i) => i);
+  const ids = Array.from(new Set(g)).sort();
+  const seen = new Set(), out = [];
+  const keyOf = acc => ids.map(id => id + ':' + acc.filter((_, i) => g[i] === id).sort().join(',')).join('|');
+  const walk = (i, acc) => {
+    if (i === cands.length){
+      const key = keyOf(acc);
+      if (seen.has(key)) return;
+      seen.add(key); out.push(scoreSet(acc, opts, T)); return; }
+    for (const t of cands[i]) walk(i + 1, acc.concat([t]));
+  };
+  walk(0, []);
+  return out;
+}
+
+// The same six lenses the current week's "Top 10 combinations" uses, so the two tabs rank alike.
+function rankSets(sets, nEntries, top){
+  if (!sets.length) return {};
+  const bestAny = Math.max.apply(null, sets.map(r => r.pAny));
+  // Same bar as the card's `extras.real_pick_bar`, and for the same reason: the wipeout half is a PORTFOLIO
+  // statement, so with one entry left (pWipe === 1 - minP) a 10% bar demands a 90% favourite that does not
+  // exist and every lens built on it rendered an empty table. Apply it only when a real pick can clear it,
+  // and say which bar was used.
+  const floor = sets.filter(r => r.minP >= 0.6);
+  const wipeBar = floor.some(r => r.pWipe <= 0.10) ? 0.10 : 1;
+  const barTxt = wipeBar < 1 ? 'wipeout ≤ 10%, every pick ≥ 60%' : 'every pick ≥ 60%';
+  const ok = floor.filter(r => r.pWipe <= wipeBar);
+  const by = (f) => sets.slice().sort(f);
+  const L = {
+    win: ['Most likely to win it all', by((a, b) => b.pAny - a.pAny)],
+    diverse: ['Best season odds with a different team per entry', nEntries > 1 ? sets.filter(r => r.distinct === nEntries).sort((a, b) => b.pAny - a.pAny) : []],
+    balanced: ["Model's balance of season odds and wipeout risk", by((a, b) => b.util - a.util)],
+    safe: ['Safest that week, within 85% of the best season odds', sets.filter(r => r.pAny >= 0.85 * bestAny).sort((a, b) => (a.pWipe - b.pWipe) || (b.pAny - a.pAny))],
+    contrarian: ['Least of the field on your teams (' + barTxt + ', within 75% of best odds)',
+                 ok.filter(r => r.pAny >= 0.75 * bestAny).sort((a, b) => (a.fieldShare - b.fieldShare) || (b.pAny - a.pAny))],
+    jackpot: ['Biggest equity if it all hits (' + barTxt + ', within 75% of best odds)',
+              ok.filter(r => r.pAny >= 0.75 * bestAny).sort((a, b) => b.equityIf - a.equityIf)],
+    money: ['Best expected payout', by((a, b) => b.ev - a.ev)],
+    // cheapest to burn, but only among sets that are still real picks: unconstrained, "keeps the most" is
+    // always the worst team on the board — it costs nothing later precisely because you never wanted it
+    future: ['Keeps the most future value (' + barTxt + ')',
+             ok.slice().sort((a, b) => (b.fvKept - a.fvKept) || (b.pAny - a.pAny))],
+  };
+  // One row per SET of teams. Which entry ends up on which team is a real but second-order choice — it only
+  // moves the numbers through each entry's own remaining path, by a percent or so — and listing all six
+  // orderings of the same three teams spent most of a top ten on three actual decisions. Collapsing AFTER
+  // the sort keeps, for each set, the assignment that is best under the lens you are looking at.
+  const oneEach = rows => {
+    const seen = new Set(), out = [];
+    for (const r of rows){
+      const k = r.picks.slice().sort().join(',');
+      if (seen.has(k)) continue;
+      seen.add(k); out.push(r);
+    }
+    return out;
+  };
+  const out = {};
+  for (const k in L) out[k] = {label: L[k][0], rows: oneEach(L[k][1]).slice(0, top || 10)};
+  return out;
+}
+
+const D = window.__AHEAD__;
+if (D && D.legs && D.legs.length && document.getElementById('ahead')) {
+const root = document.getElementById('ahead');
+const LEG_IDS = D.all_legs, LI = Object.fromEntries(LEG_IDS.map((l,i)=>[l,i]));
+const HOL = new Set(D.holiday), LOCKED = new Set(D.locked || []);
+const ALIVE = D.entries.filter(e=>e.alive);
+if (!ALIVE.length){
+  // nothing to look ahead to: with no entry alive there is no availability, and scoring an empty set of
+  // picks would quietly report both "all win" and "lose all" at once
+  root.innerHTML = '<div class="la-warn crit"><b>Every entry is out.</b> There is nothing left to plan — '
+    + 'the board below is what the rest of the season looks like for the field, not for you.</div>';
+} else {
+const KEY = 'survivor-ahead-v1-' + D.season + (D.pool ? '-' + D.pool : '');   // the Bear's keeps its old key
+let store = {leg: D.legs[0].id, source: 'model', bridge: {}, picks: {}, lens: 'win', all: false};
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) store = Object.assign(store, s); } catch(e) {}
+if (!D.legs.some(l=>l.id===store.leg)) store.leg = D.legs[0].id;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {} }
+
+const pct = (x,d)=>(100*x).toFixed(d===undefined?0:d)+'%';
+const usd = x=>'$'+Math.round(x).toLocaleString();
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const short = n=>n.replace(/^shouldatookdabears-/,'Entry ');
+const sp = x=>Math.abs(x)<0.25?'PK':(x>0?'+':'')+x.toFixed(1);
+// A projected survivor count is a simulation mean with real error around it; two significant figures is all
+// of it that means anything, and printing "1,913" would invite the owner to watch a digit that is noise.
+const approx = n => (n >= 1000 ? Math.round(n / Math.pow(10, Math.floor(Math.log10(n)) - 1)) * Math.pow(10, Math.floor(Math.log10(n)) - 1) : n).toLocaleString();
+const legOf = id=>D.legs.find(l=>l.id===id);
+const SRC = {model: "the model's plan", champion: "the champion model's plan", none: 'nothing else burned'};
+
+// --- the bridge: what each entry is assumed to spend between now and the leg being looked at ---------------
+function bridgeLegs(target){ return LEG_IDS.slice(0, LI[target]); }
+function resolve(ei, target){
+  const e = ALIVE[ei], plan = {}, why = {}, used = new Set(Object.values(e.used));
+  const src = store.source==='champion' ? (e.champion_plan||{}) : store.source==='model' ? (e.model_plan||{}) : {};
+  for (const leg of bridgeLegs(target)){
+    if (e.used[leg]){ plan[leg] = e.used[leg]; why[leg] = 'submitted'; continue; }
+    const legal = t => !!t && D.p[leg] && D.p[leg][t] !== undefined && !used.has(t) && !(leg===D.current_leg && LOCKED.has(t));
+    const over = (store.bridge[ei]||{})[leg];
+    let t = null, tag = '';
+    if (legal(over)) { t = over; tag = 'yours'; }
+    else if (store.source !== 'none' && legal(src[leg])) { t = src[leg]; tag = store.source; }
+    else if (store.source !== 'none') {
+      const cs = Object.keys(D.p[leg]||{}).filter(legal).sort((a,b)=>D.p[leg][b]-D.p[leg][a]);
+      t = cs[0] || null; tag = 'auto'; }
+    if (t){ plan[leg] = t; used.add(t); why[leg] = tag; }
+  }
+  return {plan, banned: used, why};
+}
+
+const cache = new Map();          // every leg's solve is reused until the bridge changes
+function stateFor(target){
+  const key = target + '|' + store.source + '|' + JSON.stringify(store.bridge);
+  if (cache.has(key)) return cache.get(key);
+  if (cache.size > 40) cache.clear();
+  const L = legOf(target), idx = LI[target];
+  const T = {teams: L.teams, gamma: D.gamma, lw: D.lw, pot: D.pot, nStart: D.n_start,
+             finalistRate: D.finalist_rate, nAlive: L.field_alive, baseSurvive: L.field_survive || D.base_survive};
+  const per = ALIVE.map((e,i)=>{ const r = resolve(i, target); const o = optionsAt(LEG_IDS, idx, r.banned, D.p);
+                                 return {r, opts: o.options, keep: o.keep}; });
+  const v = {L, idx, T, per};
+  cache.set(key, v);
+  return v;
+}
+function picksFor(target){ return store.picks[target] || {}; }
+function bestBy(S, f){ // one legal team per entry, greedily, without two entries on the same team
+  const taken = new Set(), out = [];
+  for (const p of S.per){ const opts = p.opts;
+    const order = Object.keys(opts).sort((a,b)=>f(opts[b],b,S)-f(opts[a],a,S));
+    const t = order.find(x=>!taken.has(x)) || order[0]; out.push(t); if (t) taken.add(t); }
+  return out;
+}
+function seasonValue(o){ return Math.log(Math.max(o.p,1e-9)) + o.rest; }
+function modelSet(S){
+  const out = ALIVE.map((e,i)=>{ const t = (e.model_plan||{})[S.L.id]; return (t && S.per[i].opts[t]) ? t : null; });
+  if (out.every(t=>t)) return out;
+  return bestBy(S, o=>seasonValue(o));
+}
+
+// --- the sets to compare against, and the ranked table ------------------------------------------------------
+function setsFor(S){
+  const cands = S.per.map((p,i)=>candidatesFor(p.opts, [(ALIVE[i].champion_plan||{})[S.L.id]], 10));
+  const keys = S.per.map(p=>Object.keys(p.opts).sort().join(','));
+  const groups = keys.map(k=>keys.indexOf(k));     // entries with the same teams left are interchangeable
+  const sets = allSets(cands, S.per.map(p=>p.opts), S.T, groups);
+  return {sets, lenses: rankSets(sets, ALIVE.length, 10)};
+}
+
+// --- rendering ---------------------------------------------------------------------------------------------
+// The next few legs plus every holiday leg — Thanksgiving and Christmas are separate contest weeks with a
+// short team list, and running out of eligible teams for one is how a live entry most often dies.
+function shownLegs(){
+  if (store.all) return D.legs;
+  const out = D.legs.slice(0, D.legs_shown);
+  for (const l of D.legs) if (l.is_holiday && out.indexOf(l) < 0) out.push(l);
+  if (!out.some(l=>l.id===store.leg)) out.push(legOf(store.leg));
+  return out.sort((a,b)=>LI[a.id]-LI[b.id]);
+}
+function legBar(){
+  const shown = shownLegs();
+  const chips = shown.map(l=>`<button class="la-chip${l.id===store.leg?' on':''}${l.is_holiday?' hol':''}" data-leg="${l.id}" `
+    + `title="${esc(l.label)} — picks due ${esc(l.deadline_txt)}"><b>${esc(l.id)}</b><small>${esc(l.when)}</small></button>`).join('');
+  const more = D.legs.length > shown.length || store.all
+    ? `<button class="la-chip more" id="la-all">${store.all ? 'Fewer' : '+' + (D.legs.length - shown.length) + ' more'}<small>${store.all ? 'next few only' : 'every leg'}</small></button>` : '';
+  return `<div class="la-chips">${chips}${more}</div>`;
+}
+
+// The number that actually ends seasons: how many legal teams an entry has left at a given leg. One is a
+// coin flip you cannot decline; zero is elimination without a game being played.
+function tightness(target){
+  const S = stateFor(target);
+  return S.per.map(p=>Object.keys(p.opts).length);
+}
+function thinIce(){
+  const out = [];
+  for (const l of D.legs){
+    const n = tightness(l.id);
+    const worst = Math.min.apply(null, n);
+    if (worst <= 2) out.push({leg: l.id, when: l.when, holiday: l.is_holiday, n, worst});
+  }
+  return out;
+}
+
+function head(S){
+  const L = S.L, stuck = S.per.filter(p=>Object.keys(p.opts).length===0).length;
+  const left = S.per.map((p,i)=>Object.keys(p.opts).length);
+  const thin = thinIce();
+  const first = thin.find(t=>t.worst === 0) || thin[0];
+  const cells = [
+    ['<b>'+esc(L.deadline_txt)+'</b>', 'picks due'],
+    ['<b class="num">'+(L.days_away>=1?Math.round(L.days_away)+' days':'&lt;1 day')+'</b>', 'from now'],
+    ['<b class="num">'+approx(L.field_alive)+'</b>', 'field projected alive'],
+    ['<b class="num">'+pct(L.field_survive,1)+'</b>', 'of them expected to survive it'],
+    ['<b class="num">'+left.join(' / ')+'</b>', (ALIVE.length>1?'teams left per entry':'teams left')],
+  ];
+  let warn = '';
+  if (stuck) warn += `<div class="la-warn crit"><b>${stuck} of your ${ALIVE.length} entries cannot play ${esc(L.id)}</b> under this assumption — every team it would have left is on a bye or already spent, so it is eliminated there without a game. Change the bridge below, or look at a different leg.</div>`;
+  if (first && first.leg !== L.id)
+    warn += `<div class="la-warn ${first.worst === 0 ? 'crit' : 'warn'}"><b>Thin ice at ${esc(first.leg)}</b> (${esc(first.when)}${first.holiday ? ', a holiday leg' : ''}). `
+          + `Keeping to this plan, the legal teams left there are ` + first.n.map((n,i)=>`${esc(short(ALIVE[i].name))}: <b>${n}</b>`).join(' · ')
+          + `. An entry down to one team has no decision left to make — it is whatever that one game does, and a bye or a scratch takes it out without a snap. `
+          + `Worth spending a different team on the way there.</div>`;
+  return `<div class="strip">${cells.map(c=>`<div class="cell">${c[0]}<span>${c[1]}</span></div>`).join('')}</div>` + warn;
+}
+
+function bridge(S){
+  const legs = bridgeLegs(S.L.id);
+  const btn = (k,lab)=>`<button class="la-src${store.source===k?' on':''}" data-src="${k}">${lab}</button>`;
+  const opts = (ei,leg,cur)=>{
+    const ts = Object.keys(D.p[leg]||{}).sort((a,b)=>D.p[leg][b]-D.p[leg][a]);
+    return ts.map(t=>`<option value="${t}"${t===cur?' selected':''}>${t} ${pct(D.p[leg][t])}</option>`).join('');
+  };
+  const rows = legs.map(leg=>{
+    const tds = S.per.map((p,i)=>{
+      const t = p.r.plan[leg], w = p.r.why[leg] || '';
+      if (w==='submitted') return `<td class="sub" title="already submitted on Splash"><b>${esc(t)}</b> <small>submitted</small></td>`;
+      const dis = (leg===D.current_leg && LOCKED.size) ? '' : '';
+      return `<td class="${w==='yours'?'mine':''}"><select data-bridge="${i}" data-leg="${leg}">${opts(i,leg,t)}</select>`
+           + `<small>${w==='yours'?'your assumption':w==='auto'?'best available':w==='none'?'':esc(SRC[w]||w)}</small></td>`;
+    }).join('');
+    return `<tr class="${HOL.has(leg)?'hol':''}"><td class="lg"><b>${esc(leg)}</b><small>${esc(D.labels[leg]||'')}</small></td>${tds}</tr>`;
+  }).join('');
+  const heads = S.per.map((p,i)=>`<th>${esc(short(ALIVE[i].name))}</th>`).join('');
+  const body = legs.length
+    ? `<div class="scroll"><table class="la-bridge"><thead><tr><th>Leg</th>${heads}</tr></thead><tbody>${rows}</tbody></table></div>`
+    : '<p class="note">Nothing sits between now and this leg.</p>';
+  return `<div class="la-srcbar"><span class="eyebrow">Between now and ${esc(S.L.id)}, assume</span>`
+       + btn('model',"The model's plan") + btn('champion',"A champion's plan") + btn('none','Nothing else burned')
+       + `<button id="la-clear" class="la-ghost">Reset my overrides</button></div>${body}`
+       + `<p class="note" style="margin-top:8px">Every number on this tab is conditional on these picks: they are what each entry would have spent by ${esc(S.L.id)}, so they are what it can no longer use there. `
+       + `Change any one of them and the board, the combinations and the verdict below re-solve. <b>Nothing else burned</b> is the ceiling — what ${esc(S.L.id)} would look like if you could get there without spending anything, which you cannot.</p>`;
+}
+
+function combos(S, sets){
+  const lenses = sets.lenses, keys = Object.keys(lenses).filter(k=>lenses[k].rows.length);
+  if (!keys.length) return '<p class="note">No legal combination — see the warning above.</p>';
+  if (keys.indexOf(store.lens) < 0) store.lens = keys[0];
+  const tabs = keys.map(k=>`<button class="la-lens${k===store.lens?' on':''}" data-lens="${k}">${esc(lenses[k].label.split(' (')[0])}</button>`).join('');
+  const L = lenses[store.lens];
+  const rows = L.rows.map((r,j)=>`<tr><td class="n">${j+1}</td>`
+    + `<td title="${r.picks.map((t,i)=>esc(short(ALIVE[i].name)) + ' ' + t).join(' · ')}"><b>${r.picks.join(' · ')}</b></td>`
+    + `<td class="n">${pct(r.pAll)}</td><td class="n">${pct(r.pWipe,1)}</td><td class="n">${pct(r.fieldShare,1)}</td>`
+    + `<td class="n">${usd(r.equityIf)}</td><td class="n"><b>${pct(r.pAny,2)}</b></td><td class="n">${usd(r.ev)}</td><td class="n">${pct(r.fvKept)}</td>`
+    + `<td><button class="la-try" data-picks="${r.picks.join(',')}">Try it</button></td></tr>`).join('');
+  const note = `${esc(L.label)} — ${sets.sets.length.toLocaleString()} combinations priced, one row per set of teams.`
+    + (ALIVE.length > 1 ? ` Picks read in entry order (${ALIVE.map(e=>esc(short(e.name))).join(' · ')}). The same teams shared out a different way is the same plan, so each set appears once, `
+       + `on whichever assignment is best under this lens. Want every entry on its own team? That is the <b>different team per entry</b> lens.` : '');
+  return `<div class="la-lenses">${tabs}</div><p class="note" style="margin:6px 0">${note}</p>`
+    + `<div class="scroll"><table><thead><tr><th class="n">#</th><th>Picks</th><th class="n">All win</th><th class="n">Lose all</th>`
+    + `<th class="n">Avg field on it</th><th class="n">Equity after</th><th class="n">Win it all</th><th class="n">Expected payout</th><th class="n">Future value kept</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function verdict(r, r0, same){
+  if (same) return ['good', 'This is the set the model would take that week.'];
+  const upside = r.pAny / Math.max(r0.pAny, 1e-12), safer = r.pWipe < r0.pWipe - 0.005, riskier = r.pWipe > r0.pWipe + 0.005;
+  if (r.util >= r0.util) return ['good', 'The model likes this at least as much as its own set.'];
+  if (upside >= 0.9 && safer) return ['good', 'A sound choice: safer that week, and you keep ' + pct(upside) + ' of the season upside.'];
+  if (upside >= 0.9 && !riskier) return ['warn', 'Close to the model — slightly less season upside for about the same risk.'];
+  if (upside > 1.0 && riskier) return ['warn', 'More upside, but all your entries die that week ' + pct(r.pWipe) + ' of the time (vs ' + pct(r0.pWipe) + ').'];
+  return ['crit', 'Weaker than the model: ' + pct(upside) + ' of the season upside' + (riskier ? ' and more risk that week' : '') + '.'];
+}
+
+function chooser(S, sets){
+  const L = S.L, chosen = picksFor(L.id);
+  const cur = S.per.map((p,i)=>{ const t = chosen[i]; return (t && p.opts[t]) ? t : null; });
+  const ref = modelSet(S);
+  const picks = cur.map((t,i)=>t || ref[i]).filter(t=>t);
+  if (picks.length !== ALIVE.length) return '<p class="note">No legal set to price yet.</p>';
+  const sel = S.per.map((p,i)=>{
+    const order = Object.keys(p.opts).sort((a,b)=>p.opts[b].p-p.opts[a].p);
+    const os = order.map(t=>`<option value="${t}"${t===picks[i]?' selected':''}>${t} ${pct(p.opts[t].p)} ${L.teams[t].home?'vs':'@'} ${L.teams[t].opp}</option>`).join('');
+    return `<label class="la-sel"><span>${esc(short(ALIVE[i].name))}</span><select data-pick="${i}">${os}</select></label>`;
+  }).join('');
+  const opts = S.per.map(p=>p.opts);
+  const r = scoreSet(picks, opts, S.T), r0 = scoreSet(ref, opts, S.T);
+  const same = picks.every((t,i)=>t===ref[i]);
+  const v = verdict(r, r0, same);
+  const top = Object.keys(L.teams).filter(t=>S.per[0].opts[t]).sort((a,b)=>L.teams[b].p-L.teams[a].p)[0];
+  const allin = ALIVE.map((_,i)=>S.per[i].opts[top] ? top : bestBy(S,o=>o.p)[i]);
+  const distinct = []; for (const t of Object.keys(L.teams).sort((a,b)=>L.teams[b].p-L.teams[a].p)){
+    if (distinct.length >= ALIVE.length) break;
+    if (!distinct.some(d=>L.teams[d].game===L.teams[t].game)) distinct.push(t); }
+  const split = ALIVE.map((_,i)=>S.per[i].opts[distinct[i]] ? distinct[i] : bestBy(S,o=>o.p)[i]);
+  const lensRow = (k, label) => [(sets.lenses[k] && sets.lenses[k].rows[0]) ? label : null,
+                                 (sets.lenses[k] && sets.lenses[k].rows[0]) || null, ''];
+  const named = [['Your picks', r, 'mine'], ["The model's set", r0, ''],
+                 lensRow('win', 'Most likely to win it all'),
+                 lensRow('money', 'Best expected payout'),
+                 lensRow('future', 'Keeps the most future value'),
+                 ['All on ' + top, scoreSet(allin, opts, S.T), ''],
+                 ['A different favourite each', scoreSet(split, opts, S.T), '']].filter(x=>x[0] && x[1]);
+  const shown = new Set();                       // the same set twice under two names tells you nothing twice
+  const table = named.filter(a=>{ const k = a[1].picks.join('|'); if (shown.has(k) && a[2] !== 'mine') return false; shown.add(k); return true; });
+  const row = a=>`<tr class="${a[2]}"><td>${esc(a[0])}<div class="tp">${a[1].picks.join(' · ')}</div></td>`
+    + `<td class="n">${pct(a[1].pAll)}</td><td class="n">${pct(a[1].pWipe,1)}</td><td class="n">${Math.round(a[1].fieldLeft).toLocaleString()}</td>`
+    + `<td class="n">${usd(a[1].equityIf)}</td><td class="n">${pct(a[1].pAny,2)}</td><td class="n">${usd(a[1].ev)}</td><td class="n">${pct(a[1].fvKept)}</td></tr>`;
+  const why = picks.map((t,i)=>{ const o = S.per[i].opts[t], g = L.teams[t]; const fvp = 1-Math.exp(-o.fv);
+    const fld = g.share>=0.2 ? 'about '+pct(g.share)+' of the field is projected on it'
+              : g.share>=0.05 ? pct(g.share)+' of the field is projected on it'
+              : 'barely any of the field ('+pct(g.share,1)+') — a win is worth ×'+g.lev.toFixed(2)+' the average share';
+    const fut = o.stuck ? '<b>taking it leaves no team for '+esc(o.stuck)+'</b>'
+              : fvp<0.01 ? 'burning it there costs nothing after' : 'burning it costs '+pct(fvp)+' of that entry\'s remaining path';
+    return `<li><b>${t}</b> (${esc(short(ALIVE[i].name))}): ${pct(o.p)} to win ${g.home?'vs':'at'} ${g.opp} at ${sp(g.spread)}; ${fld}; ${fut}.</li>`; }).join('');
+  return `<div class="la-sels">${sel}<button id="la-model">The model's set</button><button id="la-best">Best odds</button>`
+    + `<button id="la-money" title="The set with the biggest expected payout over the rest of the season">Best payout</button>`
+    + `<button id="la-fv" title="Of the sets that are still real picks (every entry 60%+, wipeout under 10%), the one that leaves the most future value on the board">Best future value</button></div>`
+    + `<div class="la-verdict ${v[0]}">${v[1]}</div>`
+    + `<div class="scroll"><table class="la-cmp"><thead><tr><th></th><th class="n" colspan="2">Risk that week</th><th class="n" colspan="2">Reward if all win</th><th class="n" colspan="3">Whole season</th></tr>`
+    + `<tr><th>Set</th><th class="n">All win</th><th class="n">Lose all</th><th class="n">Field left</th><th class="n">Equity after</th><th class="n">Win it all</th><th class="n">Expected payout</th><th class="n">Future value kept</th></tr></thead><tbody>${table.map(row).join('')}</tbody></table></div>`
+    + `<details class="la-more"><summary>Why these numbers</summary><ul>${why}</ul>`
+    + `<p class="note">Columns mean exactly what they mean on this week's card, one leg (or several) later: "All win" is the chance every pick in the set wins ${esc(L.id)}; "Lose all" the chance every entry is eliminated there; "Field left" and "Equity after" assume all your picks win and the field's losers are gone; "Win it all" and "Expected payout" run the rest of the season out from there; "Future value kept" is the share of each entry's best remaining path that survives the teams the set burns, averaged over your entries. They are all conditional on the bridge above — your entries have to actually get to ${esc(L.id)} first.</p></details>`;
+}
+
+function board(S){
+  const L = S.L, chosen = picksFor(L.id);
+  const order = Object.keys(L.teams).sort((a,b)=>L.teams[b].p-L.teams[a].p);
+  const trs = order.map(t=>{
+    const g = L.teams[t];
+    const who = S.per.map((p,i)=>p.opts[t] ? `<i class="la-dot e${i+1}" title="${esc(short(ALIVE[i].name))} can take it">${i+1}</i>` : '').join('');
+    const gone = S.per.every(p=>!p.opts[t]);
+    const o = S.per.map(p=>p.opts[t]).find(x=>x);
+    const fv = o ? pct(1-Math.exp(-o.fv),1) : '—';
+    const mine = S.per.some((p,i)=>(chosen[i]||'')===t);
+    return `<tr class="${mine?'ours':''}${gone?' gone':''}"><td><b>${esc(t)}</b> <span class="note">${esc(D.nick&&D.nick[t]||'')}</span></td>`
+      + `<td>${g.home?'vs':'@'} ${esc(g.opp)}</td><td class="n">${sp(g.spread)}</td><td class="n"><b>${pct(g.p,1)}</b></td>`
+      + `<td class="n">${pct(g.share,1)}</td><td class="n">×${g.lev.toFixed(2)}</td><td class="n">${fv}</td>`
+      + `<td>${esc(g.weekday.slice(0,3))} ${esc(g.kick)} ET</td><td>${who || '<span class="note">spent by every entry</span>'}</td></tr>`;
+  }).join('');
+  return `<div class="scroll"><table><thead><tr><th>Team</th><th>Opp</th><th class="n">Line</th><th class="n">Model win</th>`
+    + `<th class="n">Projected field %</th><th class="n">Leverage</th><th class="n">Future cost</th><th>Kick</th><th>Still available to</th></tr></thead><tbody>${trs}</tbody></table></div>`
+    + `<p class="note">Line and win probability are ${esc(L.id)}'s current number widened for the ${LI[L.id]} week${LI[L.id]===1?'':'s'} of lookahead `
+    + `(±${D.drift.toFixed(2)} pts of spread per week, calibrated to how much ratings actually move) — a future week is a forecast of a line, not a line. `
+    + `Projected field % comes from rolling the pool's whole field forward through the same choice model that projects this week's: every entry spends teams on the way here too, which is why the names on this list are not the ones the field is on right now. `
+    + `Future cost and availability are for the bridge above. No injury report or weather here — those are only real for the week being played.</p>`;
+}
+
+function outlook(){
+  const shown = shownLegs();
+  const rows = shown.map(l=>{
+    const S = stateFor(l.id);
+    const tds = S.per.map(p=>{
+      const order = Object.keys(p.opts).sort((a,b)=>p.opts[b].p-p.opts[a].p);
+      const t = order[0], n = order.length;
+      return t ? `<td class="${n<=1?'thin1':n<=2?'thin2':''}"><b>${esc(t)}</b> <span class="note">${pct(p.opts[t].p)}</span> <span class="note">· ${n} left</span></td>`
+               : '<td class="none">no legal team</td>'; }).join('');
+    return `<tr class="${l.id===store.leg?'on':''}${l.is_holiday?' hol':''}"><td><button class="la-jump" data-leg="${l.id}">${esc(l.id)}</button> <span class="note">${esc(l.label)}</span></td>`
+      + `<td class="n">${approx(l.field_alive)}</td><td class="n">${pct(l.field_survive,1)}</td>${tds}</tr>`; }).join('');
+  const heads = ALIVE.map(e=>`<th>${esc(short(e.name))} — best available</th>`).join('');
+  return `<div class="scroll"><table><thead><tr><th>Leg</th><th class="n">Field alive</th><th class="n">Survives it</th>${heads}</tr></thead><tbody>${rows}</tbody></table></div>`
+    + `<p class="note">Each row assumes the same bridge, resolved leg by leg, so it answers "if we keep picking this way, what is left when we get there". `
+    + `Holiday legs are shaded — they are their own contest weeks with a short team list, and an entry with no eligible team in one is eliminated at it without a game. `
+    + `<span class="thin2 pad">Two teams left</span> and <span class="thin1 pad">one team left</span> are marked: at one, the entry has no decision left to make. Click a leg to open it above.</p>`;
+}
+
+function render(){
+  const S = stateFor(store.leg);
+  const sets = setsFor(S);
+  root.innerHTML =
+      legBar()
+    + `<div class="la-sub eyebrow">${esc(S.L.label)}${S.L.is_holiday?' · holiday leg':''} · ${(n=>n?n+' leg'+(n===1?'':'s')+' to survive before it':'the leg being played')(bridgeLegs(S.L.id).length)}</div>`
+    + head(S)
+    + `<h2>Between now and then</h2><div class="box">${bridge(S)}</div>`
+    + `<h2>Best combinations for ${esc(S.L.id)}</h2><div class="box">${combos(S, sets)}</div>`
+    + `<h2>Try any combination</h2><div class="box">${chooser(S, sets)}</div>`
+    + `<h2>The ${esc(S.L.id)} board</h2>${board(S)}`
+    + `<h2>${store.all ? 'Every leg left' : 'The legs ahead'}</h2><div class="box">${outlook()}</div>`;
+}
+
+root.addEventListener('click', ev=>{
+  const c = ev.target.closest('[data-leg]');
+  if (c && (c.classList.contains('la-chip') || c.classList.contains('la-jump'))){
+    store.leg = c.dataset.leg; save(); render(); root.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  const s = ev.target.closest('[data-src]'); if (s){ store.source = s.dataset.src; save(); render(); return; }
+  const l = ev.target.closest('[data-lens]'); if (l){ store.lens = l.dataset.lens; save(); render(); return; }
+  const t = ev.target.closest('.la-try'); if (t){ const p = t.dataset.picks.split(',');
+    store.picks[store.leg] = {}; p.forEach((x,i)=>{ store.picks[store.leg][i] = x; }); save(); render();
+    document.getElementById('ahead').querySelector('.la-sels').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  if (ev.target.id === 'la-all'){ store.all = !store.all; save(); render(); return; }
+  if (ev.target.id === 'la-clear'){ store.bridge = {}; save(); render(); return; }
+  if (ev.target.id === 'la-model'){ const S = stateFor(store.leg); const m = modelSet(S);
+    store.picks[store.leg] = {}; m.forEach((x,i)=>{ store.picks[store.leg][i] = x; }); save(); render(); return; }
+  const LENS_BTN = {'la-best': 'win', 'la-money': 'money', 'la-fv': 'future'};
+  if (ev.target.id in LENS_BTN){ const S = stateFor(store.leg); const sets = setsFor(S);
+    const lens = sets.lenses[LENS_BTN[ev.target.id]];
+    const r = lens && lens.rows[0]; if (!r) return;
+    store.picks[store.leg] = {}; r.picks.forEach((x,i)=>{ store.picks[store.leg][i] = x; }); save(); render(); return; }
+});
+root.addEventListener('change', ev=>{
+  const b = ev.target.closest('[data-bridge]');
+  if (b){ const i = b.dataset.bridge; store.bridge[i] = store.bridge[i] || {}; store.bridge[i][b.dataset.leg] = b.value; save(); render(); return; }
+  const p = ev.target.closest('[data-pick]');
+  if (p){ store.picks[store.leg] = store.picks[store.leg] || {}; store.picks[store.leg][p.dataset.pick] = p.value; save(); render(); }
+});
+render();
+window.__survivorAhead = {stateFor, setsFor, resolve, modelSet, bridgeLegs, store, render, ALIVE, LEG_IDS};
+}
+}
+</script></body></html>

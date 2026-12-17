@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunday Sweat</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"><style>
+:root{--font-display:"Space Grotesk","Inter",system-ui,sans-serif;--font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--bg:#F3F7FB;--surface:#FFFFFF;--surface-2:#EEF4FA;--ink:#0B1F36;--muted:#56708A;--line:#D6E2EE;
+--accent:#C7871F;--accent-ink:#8A5A0E;--accent-soft:#FDF0DA;--pick:#2A73A8;--pick-soft:#E1EEF8;
+--good:#178A5C;--warn:#B8740C;--crit:#D3455B;--bar:#9DB4CC;
+--q1:#EAF3FA;--q2:#CFE4F4;--q3:#9EC8E8;--q4:#5A9FD0;--q5:#2A73A8;--q5-ink:#FFFFFF;--dead:#E1E8F0;
+--e1:#2A73A8;--e2:#C7871F;--e3:#7B5CD6;--e4:#D3455B;--e5:#178A5C;--e6:#C2417F;
+--brand-grad:linear-gradient(120deg,#4B9CD3 0%,#7BAFD4 45%,#8E9BF0 100%);
+--glow:0 10px 30px rgba(42,115,168,.10);
+--aurora:radial-gradient(1100px 520px at 8% -12%,rgba(123,175,212,.28),transparent 60%),radial-gradient(800px 420px at 100% -8%,rgba(142,155,240,.16),transparent 60%);}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#07111F;--surface:#0D1A2C;--surface-2:#122339;--ink:#E9F2FB;--muted:#8EA6BF;
+--line:#1D3150;--accent:#F6C35B;--accent-ink:#FFD98A;--accent-soft:#3A2C0C;--pick:#7BAFD4;--pick-soft:#13304B;
+--good:#4ADE9C;--warn:#F5B94A;--crit:#FF6B7A;--bar:#33506F;
+--q1:#0F2136;--q2:#153553;--q3:#1E5683;--q4:#3D85BC;--q5:#7BAFD4;--q5-ink:#07111F;--dead:#16233A;
+--e1:#7BAFD4;--e2:#F6C35B;--e3:#B7A4FF;--e4:#FF6B7A;--e5:#4ADE9C;--e6:#F48FC7;
+--brand-grad:linear-gradient(120deg,#4B9CD3 0%,#7BAFD4 45%,#A3AFFF 100%);
+--glow:0 12px 40px rgba(75,156,211,.16);
+--aurora:radial-gradient(1100px 520px at 8% -12%,rgba(75,156,211,.22),transparent 60%),radial-gradient(800px 420px at 100% -8%,rgba(163,175,255,.12),transparent 60%);}}
+:root[data-theme="dark"]{--bg:#07111F;--surface:#0D1A2C;--surface-2:#122339;--ink:#E9F2FB;--muted:#8EA6BF;
+--line:#1D3150;--accent:#F6C35B;--accent-ink:#FFD98A;--accent-soft:#3A2C0C;--pick:#7BAFD4;--pick-soft:#13304B;
+--good:#4ADE9C;--warn:#F5B94A;--crit:#FF6B7A;--bar:#33506F;
+--q1:#0F2136;--q2:#153553;--q3:#1E5683;--q4:#3D85BC;--q5:#7BAFD4;--q5-ink:#07111F;--dead:#16233A;
+--e1:#7BAFD4;--e2:#F6C35B;--e3:#B7A4FF;--e4:#FF6B7A;--e5:#4ADE9C;--e6:#F48FC7;
+--brand-grad:linear-gradient(120deg,#4B9CD3 0%,#7BAFD4 45%,#A3AFFF 100%);
+--glow:0 12px 40px rgba(75,156,211,.16);
+--aurora:radial-gradient(1100px 520px at 8% -12%,rgba(75,156,211,.22),transparent 60%),radial-gradient(800px 420px at 100% -8%,rgba(163,175,255,.12),transparent 60%);}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--aurora),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-.025em}
+h2{font-size:22px;font-weight:600;margin:38px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;font-weight:600}
+.eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;background:var(--brand-grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.num{font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:13.5px;max-width:72ch}
+a{color:var(--pick)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--pick)}
+button:focus-visible,.cell:focus-visible{outline:2px solid var(--pick);outline-offset:1px}
+button.primary{background:var(--brand-grad);border-color:transparent;color:#fff;font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pill.crit{background:color-mix(in srgb,var(--crit) 18%,transparent);color:var(--crit)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+html{-webkit-text-size-adjust:100%}
+img,svg{max-width:100%}
+/* sticky first column inside any horizontally scrolling table, so the team stays visible on a phone */
+.scroll table th:first-child,.scroll table td:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+.scroll tbody tr:nth-child(even) td:first-child{background:var(--surface-2)}
+.scroll tr.ours td:first-child{background:var(--accent-soft)}
+@media (max-width:640px){
+  body{font-size:14.5px}
+  h1{font-size:29px}h2{font-size:19px;margin-top:28px}h3{font-size:16px}
+  table{font-size:13px}th,td{padding:6px 7px}
+  .note{max-width:none}
+}
+
+.wrap{max-width:1120px;margin:0 auto;padding:24px 18px 60px}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:10px;margin:14px 0}
+.big div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.big b{display:block;font-family:var(--font-display);font-size:36px;font-weight:600;line-height:1}
+.big span{font-size:12.5px;color:var(--muted)}
+.ours{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.ent{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:170px}
+.ent .nm{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.ent .tm{font-family:var(--font-display);font-size:26px;font-weight:700}
+.ent.alive{border-color:var(--good)}.ent.dead{border-color:var(--crit);opacity:.75}.ent.lead{border-color:var(--pick)}.ent.trail{border-color:var(--warn)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:12px}
+.g{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.g.in{border-color:var(--pick)}.g.post{opacity:.92}
+.g .st{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.g .st .live{color:var(--pick);font-weight:700}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;padding:4px 0}
+.row .team{font-family:var(--font-display);font-size:22px;font-weight:600}
+.row .team small{font-family:var(--font-body);font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.row .sc{font-family:var(--font-display);font-size:28px;font-weight:700;min-width:44px;text-align:right}
+.row.w .team,.row.w .sc{color:var(--good)}.row.l{opacity:.55}
+.bar{height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden;margin:2px 0 6px}
+.bar i{display:block;height:100%;background:var(--bar)}
+.bar i.dead{background:var(--crit)}.bar i.safe{background:var(--good)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;background:var(--accent-soft);color:var(--accent-ink);margin-left:6px;font-weight:600}
+.foot{margin-top:24px;font-size:12.5px;color:var(--muted)}
+.lvsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
+.lvsel>span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.lvsel button{border-radius:12px;padding:6px 13px;font-size:13.5px;font-weight:700;color:var(--muted);text-align:left;line-height:1.2}
+.lvsel button small{display:block;font-size:11px;font-weight:500}
+.lvsel button.on{background:var(--pick-soft);color:var(--ink);border-color:var(--pick)}
+@media (max-width:640px){.lvsel{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.lvsel button{flex:0 0 auto}}
+@media (max-width:640px){.wrap{padding:16px 12px 40px}.big b{font-size:28px}.ent{min-width:calc(50% - 4px)}.row .team{font-size:19px}.row .sc{font-size:24px}}
+</style></head><body><div class="wrap"><div class="lvsel" id="lvsel" hidden></div><div class="top"><div><div class="eyebrow" id="ttl">Bear's $50K Survivor 2026 · Week 15</div><h1>Sunday Sweat — W15</h1></div>
+<div class="note"><span id="poll">…</span><br><span id="asof"></span></div></div>
+<div class="big" id="big"></div>
+<div class="eyebrow">Our entries — submitted picks</div>
+<p class="note" style="margin:0 0 8px">These are the picks actually recorded for our entries, not model suggestions. An entry shows "no pick recorded" until its pick is set; the model's suggestions for the leg live on the <b>This week's suggestions</b> tab.</p>
+<div class="ours" id="ours"></div>
+<div class="games" id="games"></div>
+<div class="foot"><span id="src">Field counts: projection (302 alive after W14 (the pool's count); what they used in W14 is the pool's own pick %).</span> Entries "eliminated so far" count only finished games; "survive if current scores hold" also drops entries trailing in live games. Ties eliminate; on a double-pick week an entry is out if either pick loses.</div></div>
+<script>window.__SNAP__ = {"season":2026,"leg":"W15","label":"Week 15","generated_at":"2026-12-17T15:57:59+00:00","n_alive":302,"exact":false,"source":"projection (302 alive after W14 (the pool's count); what they used in W14 is the pool's own pick %)","ours":{},"entries":[{"name":"Entry 5","alive":true},{"name":"Entry 1","alive":false},{"name":"Entry 2","alive":false},{"name":"Entry 3","alive":false},{"name":"Entry 4","alive":false},{"name":"Entry 6","alive":false},{"name":"Entry 7","alive":false},{"name":"Entry 8","alive":false},{"name":"Entry 9","alive":false},{"name":"Entry 10","alive":false},{"name":"Entry 11","alive":false},{"name":"Entry 12","alive":false},{"name":"Entry 13","alive":false},{"name":"Entry 14","alive":false},{"name":"Entry 15","alive":false}],"games":[{"game_id":"2026_15_MIA_GB","home":"GB","away":"MIA","kick_et":"13:00","gameday":"2026-12-20","p_home":0.8818395477244483,"share_home":0.5148671095527998,"share_away":3.080121013309204e-05,"n_home":155.48986708494553,"n_away":0.009301965460193795,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 1:00 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873133"},{"game_id":"2026_15_SEA_PHI","home":"PHI","away":"SEA","kick_et":"17:00","gameday":"2026-12-19","p_home":0.15653745342584818,"share_home":0.00014927525001371886,"share_away":0.1658698086477662,"n_home":0.045081125504143095,"n_away":50.092682211625394,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/19 - 5:00 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873125"},{"game_id":"2026_15_NO_TB","home":"TB","away":"NO","kick_et":"13:00","gameday":"2026-12-20","p_home":0.6868771657220518,"share_home":0.08052326197001115,"share_away":0.00023981434597712494,"n_home":24.318025114943367,"n_away":0.07242393248509173,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 1:00 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873134"},{"game_id":"2026_15_NYJ_ARI","home":"ARI","away":"NYJ","kick_et":"16:05","gameday":"2026-12-20","p_home":0.31473774547622985,"share_home":0.0005133886330700945,"share_away":0.07452315893016158,"n_home":0.15504336718716855,"n_away":22.505993996908796,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 4:05 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873135"},{"game_id":"2026_15_ATL_WAS","home":"WAS","away":"ATL","kick_et":"13:00","gameday":"2026-12-20","p_home":0.6852622545237701,"share_home":0.06359887529664406,"share_away":0.0002905077588704736,"n_home":19.206860339586505,"n_away":0.08773334317888302,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 1:00 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873127"},{"game_id":"2026_15_SF_LAC","home":"LAC","away":"SF","kick_et":"20:15","gameday":"2026-12-17","p_home":0.17850694375006781,"share_home":6.130978934215248e-05,"share_away":0.029672894613266318,"n_home":0.01851555638133005,"n_away":8.961214173206429,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/17 - 8:15 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873124"},{"game_id":"2026_15_NE_KC","home":"KC","away":"NE","kick_et":"20:15","gameday":"2026-12-21","p_home":0.8214930562499322,"share_home":0.015535446552444022,"share_away":1.53390529873095e-05,"n_home":4.6917048588380945,"n_away":0.004632394002167469,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/21 - 8:15 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873139"},{"game_id":"2026_15_IND_TEN","home":"TEN","away":"IND","kick_et":"13:00","gameday":"2026-12-20","p_home":0.41388456784339334,"share_home":0.0023298613146417774,"share_away":0.011165549339726822,"n_home":0.7036181170218168,"n_away":3.3719959005975,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 1:00 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873131"},{"game_id":"2026_15_DAL_LA","home":"LA","away":"DAL","kick_et":"16:25","gameday":"2026-12-20","p_home":0.6205871926298985,"share_home":0.009506826543897633,"share_away":0.0003045526909899226,"n_home":2.871061616257085,"n_away":0.09197491267895662,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 4:25 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873136"},{"game_id":"2026_15_CLE_NYG","home":"NYG","away":"CLE","kick_et":"13:00","gameday":"2026-12-20","p_home":0.603787469926226,"share_home":0.008311555528212198,"share_away":0.0006004695302186583,"n_home":2.510089769520084,"n_away":0.18134179812603482,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 1:00 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873130"},{"game_id":"2026_15_DEN_LV","home":"LV","away":"DEN","kick_et":"16:25","gameday":"2026-12-20","p_home":0.24333475971889948,"share_home":0.00012714250739137795,"share_away":0.008532131128621988,"n_home":0.03839703723219614,"n_away":2.57670360084384,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 4:25 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873137"},{"game_id":"2026_15_BAL_PIT","home":"PIT","away":"BAL","kick_et":"13:00","gameday":"2026-12-20","p_home":0.5530327459986677,"share_home":0.002624526478368783,"share_away":0.001137720503709262,"n_home":0.7926069964673724,"n_away":0.34359159212019713,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 1:00 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873128"},{"game_id":"2026_15_CHI_BUF","home":"BUF","away":"CHI","kick_et":"20:20","gameday":"2026-12-19","p_home":0.603787469926226,"share_home":0.002502199225888319,"share_away":5.087439674981951e-05,"n_home":0.7556641662182724,"n_away":0.015364067818445492,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/19 - 8:20 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873126"},{"game_id":"2026_15_DET_MIN","home":"MIN","away":"DET","kick_et":"20:20","gameday":"2026-12-20","p_home":0.6216598424190223,"share_home":0.0021049739832551696,"share_away":6.410357107480893e-05,"n_home":0.6357021429430612,"n_away":0.0193592784645923,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 8:20 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873138"},{"game_id":"2026_15_CIN_CAR","home":"CAR","away":"CIN","kick_et":"13:00","gameday":"2026-12-20","p_home":0.3794128073701017,"share_home":0.00035283624188622994,"share_away":0.001494763663296494,"n_home":0.10655654504964145,"n_away":0.4514186263155412,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 1:00 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873129"},{"game_id":"2026_15_JAX_HOU","home":"HOU","away":"JAX","kick_et":"13:00","gameday":"2026-12-20","p_home":0.5703994293735661,"share_home":0.0008685502832756883,"share_away":3.03714653078678e-05,"n_home":0.2623021855492579,"n_away":0.009172182522976075,"ours_home":[],"ours_away":[],"state":"pre","detail":"12/20 - 1:00 PM EST","home_score":0,"away_score":0,"winner":null,"espn_id":"401873132"}],"names":{"GB":"Green Bay Packers","MIA":"Miami Dolphins","PHI":"Philadelphia Eagles","SEA":"Seattle Seahawks","TB":"Tampa Bay Buccaneers","NO":"New Orleans Saints","ARI":"Arizona Cardinals","NYJ":"New York Jets","WAS":"Washington Commanders","ATL":"Atlanta Falcons","LAC":"Los Angeles Chargers","SF":"San Francisco 49ers","KC":"Kansas City Chiefs","NE":"New England Patriots","TEN":"Tennessee Titans","IND":"Indianapolis Colts","LA":"Los Angeles Rams","DAL":"Dallas Cowboys","NYG":"New York Giants","CLE":"Cleveland Browns","LV":"Las Vegas Raiders","DEN":"Denver Broncos","PIT":"Pittsburgh Steelers","BAL":"Baltimore Ravens","BUF":"Buffalo Bills","CHI":"Chicago Bears","MIN":"Minnesota Vikings","DET":"Detroit Lions","CAR":"Carolina Panthers","CIN":"Cincinnati Bengals","HOU":"Houston Texans","JAX":"Jacksonville Jaguars"},"contest":"Bear's $50K Survivor"};</script><script>
+const S = window.__SNAP__;
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
+function pct(x,d=1){ return (100*x).toFixed(d)+'%'; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function status(g){
+  if (g.state==='post') return g.winner==='TIE' ? 'TIE' : (g.winner===g.home ? g.home : g.away);
+  return null; }
+// Views: "all" (every one of our entries) and one per pool playing this week, each with its field as pick sets
+// [[teams], n]. Without a synced portfolio the card's own snapshot is the single view.
+function legacy(){ const groups = [];
+  for (const g of S.games){ if (g.n_home) groups.push([[g.home], g.n_home]); if (g.n_away) groups.push([[g.away], g.n_away]); }
+  return {name: '', n: S.n_alive, groups, source: S.source, picks: 1,
+          entries: S.entries.map(e=>({name: e.name, alive: e.alive, teams: S.ours[e.name] ? [S.ours[e.name]] : []}))}; }
+const VIEWS = (S.views && Object.keys(S.views).length) ? S.views : {main: legacy()};
+let cur = Object.keys(VIEWS)[0];
+try { const k = localStorage.getItem('hq-live-view'); if (k && VIEWS[k]) cur = k; } catch(e){}
+const gameOf = t => S.games.find(x=>x.home===t||x.away===t);
+function teamState(t){ const g = gameOf(t); if (!g) return 'pre'; const fin = status(g); if (fin) return fin===t ? 'won' : 'lost';
+  if (g.state==='in'){ const m = g.home===t ? (g.home_score??0) : (g.away_score??0), o = g.home===t ? (g.away_score??0) : (g.home_score??0); return m>o ? 'lead' : m<o ? 'trail' : 'tied'; }
+  return 'pre'; }
+// a pick set is out if any of its teams lost (a tie loses), safe once every one has won, trailing if any is behind
+function setState(ts){ const st = ts.map(teamState);
+  if (st.includes('lost')) return 'dead'; if (st.length && st.every(x=>x==='won')) return 'safe'; if (st.includes('trail')) return 'trail';
+  if (st.some(x=>x==='lead'||x==='tied')) return 'live'; return 'pre'; }
+function score(t){ const g = gameOf(t); if (!g) return ''; const m = g.home===t ? (g.home_score??0) : (g.away_score??0), o = g.home===t ? (g.away_score??0) : (g.home_score??0); return `${m}-${o}`; }
+function render(){
+  const V = VIEWS[cur], all = cur==='all';
+  const sel = document.getElementById('lvsel');
+  sel.hidden = Object.keys(VIEWS).length < 2;
+  sel.innerHTML = '<span>Contest</span>' + Object.entries(VIEWS).map(([k,v])=>{ const n = v.entries.filter(e=>e.alive).length;
+    return `<button data-lv="${esc(k)}" class="${k===cur?'on':''}">${esc(v.name)}<small>${n} live entr${n===1?'y':'ies'}</small></button>`; }).join('');
+  const N = all ? V.entries.length : V.n;
+  let dead=0, trailing=0;
+  if (all) for (const e of V.entries){ const st = setState(e.teams); if (st==='dead') dead++; else if (st==='trail') trailing++; }
+  else for (const [ts, n] of V.groups){ const st = setState(ts); if (st==='dead') dead+=n; else if (st==='trail') trailing+=n; }
+  const alive = N - dead, who = all ? 'of your entries' : 'entries';
+  document.getElementById('big').innerHTML = `
+    <div><b>${Math.round(alive).toLocaleString()}</b><span>${who} still alive${N ? ' (' + pct(alive/N) + ')' : ''}</span></div>
+    <div><b>${Math.round(dead).toLocaleString()}</b><span>eliminated so far</span></div>
+    <div><b>${Math.round(trailing).toLocaleString()}</b><span>trailing in live games</span></div>
+    <div><b>${Math.round(alive - trailing).toLocaleString()}</b><span>survive if current scores hold</span></div>`;
+  const tagged = {};
+  for (const e of V.entries) if (e.alive) for (const t of e.teams) (tagged[t] = tagged[t] || []).push(all ? `${e.pool.replace(/^The /,'').split(' ')[0]} · ${e.name}` : e.name);
+  document.getElementById('ours').innerHTML = V.entries.map(e=>{
+    const nm = `<div class="nm">${all ? esc(e.pool) + ' · ' : ''}${esc(e.name)}</div>`;
+    if (!e.alive) return `<div class="ent dead">${nm}<div class="tm">OUT</div></div>`;
+    if (!e.teams.length) return `<div class="ent">${nm}<div class="tm">—</div><span class="note">no pick recorded</span></div>`;
+    const st = setState(e.teams); const cls = {dead:'dead', safe:'alive', trail:'trail', live:'lead'}[st] || '';
+    const parts = e.teams.map(t=>{ const s = teamState(t), g = gameOf(t);
+      return s==='won' ? `${t} won ${score(t)}` : s==='lost' ? `${t} lost ${score(t)}` : (s==='pre' ? `${t} kicks ${esc(g ? (g.detail || g.kick_et+' ET') : '')}` : `${t} ${s==='lead'?'leading':s==='trail'?'trailing':'tied'} ${score(t)}`); });
+    const head = st==='dead' ? 'ELIMINATED · ' : st==='safe' ? 'WON · ' : '';
+    return `<div class="ent ${cls}">${nm}<div class="tm">${e.teams.join(' + ')}</div><span class="note">${head}${esc(parts.join(' · '))}${e.queued ? ' · queued in the app' : ''}</span></div>`; }).join('');
+  const onTeam = t => V.groups.reduce((s,[ts,n])=>s + (ts.includes(t) ? n : 0), 0);
+  const games = S.games.slice().sort((a,b)=> all ? ((tagged[b.home]||[]).length+(tagged[b.away]||[]).length) - ((tagged[a.home]||[]).length+(tagged[a.away]||[]).length)
+                                                 : (onTeam(b.home)+onTeam(b.away)) - (onTeam(a.home)+onTeam(a.away)));
+  document.getElementById('games').innerHTML = games.map(g=>{
+    const fin = status(g); const inplay = g.state==='in';
+    const hs = g.home_score ?? 0, as = g.away_score ?? 0;
+    let hcls='', acls='';
+    if (fin){ if (fin===g.home){ hcls='w'; acls='l'; } else if (fin===g.away){ acls='w'; hcls='l'; } }
+    const nh = onTeam(g.home), na = onTeam(g.away), tot = nh+na;
+    const barH = tot ? nh/tot : 0.5;
+    const bcls = fin ? (fin===g.home?'safe':'dead') : '', acls2 = fin ? (fin===g.away?'safe':'dead') : '';
+    const tag = t => (tagged[t]||[]).map(n=>`<span class="tag">${esc(n)}</span>`).join('');
+    const field = !all && N ? `${pct(tot/N)} of ${V.picks>1?'picks':'field'} on this game` : '';
+    return `<div class="g ${g.state}"><div class="st"><span>${inplay?'<span class="live">● LIVE</span> ':''}${esc(g.detail || (g.gameday+' '+g.kick_et+' ET'))}</span><span>${field}</span></div>
+      <div class="row ${acls}"><span class="team">${g.away}<small>${esc(S.names[g.away]||'')}</small>${tag(g.away)}</span><span class="sc">${g.state==='pre'?pct(1-g.p_home,0):as}</span></div>
+      ${all ? '' : `<div class="bar"><i class="${acls2}" style="width:${(100*(1-barH)).toFixed(1)}%"></i></div>`}
+      <div class="row ${hcls}"><span class="team">${g.home}<small>${esc(S.names[g.home]||'')}</small>${tag(g.home)}</span><span class="sc">${g.state==='pre'?pct(g.p_home,0):hs}</span></div>
+      ${all ? '' : `<div class="bar"><i class="${bcls}" style="width:${(100*barH).toFixed(1)}%"></i></div>`}
+      ${all ? '' : `<div class="st"><span>${g.away} ~${Math.round(na).toLocaleString()} entries</span><span>${g.home} ~${Math.round(nh).toLocaleString()} entries</span></div>`}</div>`;
+  }).join('');
+  document.getElementById('src').textContent = all ? 'Every live entry of yours across the pools playing this week.' : 'Field counts: ' + (V.source || '') + '.';
+  document.getElementById('ttl').textContent = (all ? 'All entries' : V.name || S.contest || '') + ' ' + S.season + ' · ' + S.label;
+  document.getElementById('asof').textContent = 'as of ' + new Date(S.generated_at).toLocaleString();
+}
+document.getElementById('lvsel').addEventListener('click', e=>{ const b = e.target.closest('[data-lv]'); if (!b) return;
+  cur = b.dataset.lv; try { localStorage.setItem('hq-live-view', cur); } catch(_){} render(); });
+async function poll(){
+  try {
+    const days = [...new Set(S.games.map(g=>g.gameday.replace(/-/g,'')))];
+    for (const d of days){
+      const r = await fetch(ESPN + '?dates=' + d + '&limit=50'); if (!r.ok) continue;
+      const j = await r.json();
+      for (const ev of (j.events||[])){
+        const g = S.games.find(x=>String(x.espn_id||'')===String(ev.id)) || S.games.find(x=>{ const c=ev.competitions[0].competitors; const h=c.find(y=>y.homeAway==='home'), a=c.find(y=>y.homeAway==='away'); const norm=s=>({LAR:'LA',WSH:'WAS'})[s]||s; return norm(h.team.abbreviation)===x.home && norm(a.team.abbreviation)===x.away; });
+        if (!g) continue;
+        const c = ev.competitions[0].competitors; const h=c.find(y=>y.homeAway==='home'), a=c.find(y=>y.homeAway==='away');
+        g.state = ev.status.type.state; g.detail = ev.status.type.shortDetail || ev.status.type.detail; g.home_score=+h.score||0; g.away_score=+a.score||0;
+        g.winner = g.state==='post' ? (h.winner? g.home : a.winner ? g.away : (g.home_score===g.away_score?'TIE':(g.home_score>g.away_score?g.home:g.away))) : null;
+      }
+    }
+    S.generated_at = new Date().toISOString(); render();
+    document.getElementById('poll').textContent = 'live · refreshing every 60s';
+  } catch (e) { document.getElementById('poll').textContent = 'snapshot only here (live polling blocked on this host) — the local file and the cron job refresh it'; }
+}
+render(); poll(); setInterval(poll, 60000);
+</script></body></html>
